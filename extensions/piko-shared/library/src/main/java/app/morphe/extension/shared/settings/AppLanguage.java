@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings;
+package app.morphe.extension.shared.settings;
 
 import java.util.Locale;
 

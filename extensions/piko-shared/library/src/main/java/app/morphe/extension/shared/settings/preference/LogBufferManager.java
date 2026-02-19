@@ -1,15 +1,15 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
-import static app.revanced.extension.shared.StringRef.str;
+import static app.morphe.extension.shared.StringRef.str;
 
 import java.util.Deque;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.Utils;
-import app.revanced.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 
 /**
  * Manages a buffer for storing debug logs from {@link Logger}.

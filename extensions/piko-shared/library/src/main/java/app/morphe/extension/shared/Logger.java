@@ -1,8 +1,8 @@
-package app.revanced.extension.shared;
+package app.morphe.extension.shared;
 
-import static app.revanced.extension.shared.settings.BaseSettings.DEBUG;
-import static app.revanced.extension.shared.settings.BaseSettings.DEBUG_STACKTRACE;
-import static app.revanced.extension.shared.settings.BaseSettings.DEBUG_TOAST_ON_ERROR;
+import static app.morphe.extension.shared.settings.BaseSettings.DEBUG;
+import static app.morphe.extension.shared.settings.BaseSettings.DEBUG_STACKTRACE;
+import static app.morphe.extension.shared.settings.BaseSettings.DEBUG_TOAST_ON_ERROR;
 
 import android.util.Log;
 
@@ -12,8 +12,8 @@ import androidx.annotation.Nullable;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-import app.revanced.extension.shared.settings.BaseSettings;
-import app.revanced.extension.shared.settings.preference.LogBufferManager;
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 
 /**
  * Morphe specific logger.  Logging is done to standard device log (accessible thru ADB),

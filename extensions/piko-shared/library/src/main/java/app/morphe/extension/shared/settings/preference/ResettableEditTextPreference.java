@@ -1,6 +1,6 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
-import static app.revanced.extension.shared.StringRef.str;
+import static app.morphe.extension.shared.StringRef.str;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -15,9 +15,9 @@ import androidx.annotation.Nullable;
 
 import java.util.Objects;
 
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.Utils;
-import app.revanced.extension.shared.settings.Setting;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 
 @SuppressWarnings({"unused", "deprecation"})
 public class ResettableEditTextPreference extends EditTextPreference {

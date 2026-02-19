@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -13,7 +13,7 @@ import android.widget.*;
 
 import androidx.annotation.NonNull;
 
-import app.revanced.extension.shared.Utils;
+import app.morphe.extension.shared.Utils;
 
 /**
  * A custom ListPreference that uses a styled custom dialog with a custom checkmark indicator.

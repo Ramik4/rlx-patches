@@ -1,4 +1,4 @@
-package app.revanced.extension.shared;
+package app.morphe.extension.shared;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -64,9 +64,9 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-import app.revanced.extension.shared.settings.AppLanguage;
-import app.revanced.extension.shared.settings.BaseSettings;
-import app.revanced.extension.shared.settings.BooleanSetting;
+import app.morphe.extension.shared.settings.AppLanguage;
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.settings.BooleanSetting;
 
 public class Utils {
 

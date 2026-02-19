@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
 import android.content.Context;
 import android.util.AttributeSet;
@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import app.revanced.extension.shared.Utils;
+import app.morphe.extension.shared.Utils;
 
 /**
  * PreferenceList that sorts itself.

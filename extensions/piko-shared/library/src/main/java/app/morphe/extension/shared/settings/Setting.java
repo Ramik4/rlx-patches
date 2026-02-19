@@ -1,18 +1,18 @@
-package app.revanced.extension.shared.settings;
+package app.morphe.extension.shared.settings;
 
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.StringRef;
-import app.revanced.extension.shared.Utils;
-import app.revanced.extension.shared.settings.preference.SharedPrefCategory;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.StringRef;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.preference.SharedPrefCategory;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.*;
 
-import static app.revanced.extension.shared.StringRef.str;
+import static app.morphe.extension.shared.StringRef.str;
 
 public abstract class Setting<T> {
 

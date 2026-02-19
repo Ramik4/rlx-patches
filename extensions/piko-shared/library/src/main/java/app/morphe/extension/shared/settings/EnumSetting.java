@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings;
+package app.morphe.extension.shared.settings;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -9,7 +9,7 @@ import org.json.JSONObject;
 import java.util.Locale;
 import java.util.Objects;
 
-import app.revanced.extension.shared.Logger;
+import app.morphe.extension.shared.Logger;
 
 /**
  * If an Enum value is removed or changed, any saved or imported data using the

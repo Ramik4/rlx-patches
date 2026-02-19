@@ -1,8 +1,8 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
-import static app.revanced.extension.shared.StringRef.str;
-import static app.revanced.extension.shared.Utils.getResourceIdentifier;
-import static app.revanced.extension.shared.Utils.dipToPixels;
+import static app.morphe.extension.shared.StringRef.str;
+import static app.morphe.extension.shared.Utils.getResourceIdentifier;
+import static app.morphe.extension.shared.Utils.dipToPixels;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -31,10 +31,10 @@ import androidx.annotation.ColorInt;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.Utils;
-import app.revanced.extension.shared.settings.Setting;
-import app.revanced.extension.shared.settings.StringSetting;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.StringSetting;
 
 /**
  * A custom preference for selecting a color via a hexadecimal code or a color picker dialog.

@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings;
+package app.morphe.extension.shared.settings;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

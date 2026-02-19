@@ -1,7 +1,7 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
-import static app.revanced.extension.shared.Utils.dipToPixels;
-import static app.revanced.extension.shared.settings.preference.ColorPickerPreference.getColorString;
+import static app.morphe.extension.shared.Utils.dipToPixels;
+import static app.morphe.extension.shared.settings.preference.ColorPickerPreference.getColorString;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -19,8 +19,8 @@ import android.view.View;
 
 import androidx.annotation.ColorInt;
 
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.Utils;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
 
 /**
  * A custom color picker view that allows the user to select a color using a hue slider and a saturation-value selector.

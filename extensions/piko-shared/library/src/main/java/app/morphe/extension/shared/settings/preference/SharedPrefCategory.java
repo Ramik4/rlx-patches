@@ -1,12 +1,12 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceFragment;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import app.revanced.extension.shared.Logger;
-import app.revanced.extension.shared.Utils;
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
 import org.json.JSONObject;
 import java.util.*;
 

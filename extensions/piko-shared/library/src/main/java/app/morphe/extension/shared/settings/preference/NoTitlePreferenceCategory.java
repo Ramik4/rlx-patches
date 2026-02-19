@@ -1,4 +1,4 @@
-package app.revanced.extension.shared.settings.preference;
+package app.morphe.extension.shared.settings.preference;
 
 import android.annotation.SuppressLint;
 import android.content.Context;

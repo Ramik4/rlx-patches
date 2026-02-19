@@ -1,8 +1,8 @@
-package app.revanced.extension.shared.settings;
+package app.morphe.extension.shared.settings;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
-import static app.revanced.extension.shared.settings.Setting.parent;
+import static app.morphe.extension.shared.settings.Setting.parent;
 
 /**
  * Settings shared across multiple apps.

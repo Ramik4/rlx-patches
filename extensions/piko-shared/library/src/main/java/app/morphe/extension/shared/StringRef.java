@@ -1,4 +1,4 @@
-package app.revanced.extension.shared;
+package app.morphe.extension.shared;
 
 import android.content.Context;
 import android.content.res.Resources;

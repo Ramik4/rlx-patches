@@ -1,6 +1,6 @@
-package app.revanced.extension.shared.requests;
+package app.morphe.extension.shared.requests;
 
-import app.revanced.extension.shared.Utils;
+import app.morphe.extension.shared.Utils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
