@@ -19,9 +19,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.shared.misc.mapping.ResourceType
-import app.morphe.shared.misc.mapping.resourceLiteral
-import app.morphe.shared.misc.mapping.resourceMappingPatch
+import app.crimera.patches.resources.ResourceType
+import app.crimera.patches.resources.resourceLiteral
+import app.crimera.patches.resources.resourceMappingPatch
 import app.morphe.util.indexOfFirstInstruction
 import app.morphe.util.registersUsed
 import com.android.tools.smali.dexlib2.Opcode
