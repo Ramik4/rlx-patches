@@ -6,15 +6,20 @@
 
 package app.crimera.patches.instagram.misc.comment.copyComment
 
+import app.crimera.patches.instagram.entity.commentDataEntity.commentDataEntity
+import app.crimera.patches.instagram.entity.decoder.decoderEntity
 import app.crimera.patches.instagram.misc.comment.addButtonAttribute
 import app.crimera.patches.instagram.misc.comment.addButtonInterface
 import app.crimera.patches.instagram.misc.comment.addCommentPatch
 import app.crimera.patches.instagram.misc.comment.commentButtonClickCheckPatch
+import app.crimera.patches.instagram.misc.comment.debugComment.debugCommentPatch
 import app.crimera.patches.instagram.misc.settings.settingsPatch
 import app.crimera.patches.instagram.utils.Constants.COMPATIBILITY_INSTAGRAM
 import app.crimera.patches.instagram.utils.enableSettings
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.crimera.patches.resources.ResourceType
+import app.crimera.patches.resources.getResourceId
 import app.crimera.patches.resources.resourceMappingPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction31i
@@ -28,19 +33,27 @@ val copyCommentPatch =
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_INSTAGRAM)
-        dependsOn(settingsPatch, addCommentPatch, commentButtonClickCheckPatch, resourceMappingPatch)
+        dependsOn(
+            settingsPatch,
+            addCommentPatch,
+            commentButtonClickCheckPatch,
+            commentDataEntity,
+            resourceMappingPatch,
+            decoderEntity,
+            debugCommentPatch,
+        )
         execute {
 
-            var copyTextDrawableLateral: Long
-            var copyTextStringLateral: Long
+            var stringLateral: Long
             CopyTextChatButtonToStringFingerprint.classDef.methods.first { it.name == "<init>" }.apply {
-                copyTextDrawableLateral = (instructions.first { it.opcode == Opcode.CONST } as Instruction31i).wideLiteral
-                copyTextStringLateral = (instructions.last { it.opcode == Opcode.CONST } as Instruction31i).wideLiteral
+                stringLateral = (instructions.last { it.opcode == Opcode.CONST } as Instruction31i).wideLiteral
             }
 
+            var drawableLateral: Long = getResourceId(ResourceType.DRAWABLE, "instagram_copy_outline_24")
+
             addButtonAttribute(
-                copyTextStringLateral,
-                copyTextDrawableLateral,
+                stringLateral,
+                drawableLateral,
                 InitCopyButtonExtensionFingerprint,
                 InitCopyButtonInitExtensionFingerprint,
             )
