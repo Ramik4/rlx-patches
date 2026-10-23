@@ -2,7 +2,7 @@ package app.crimera.bytecode
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.util.findFreeRegister
+import app.morphe.patcher.util.findFreeRegister
 
 /** Widest register a Dalvik operand can encode (format `30t`/`32x`/`3rc` fields). */
 internal const val MAXIMUM_DALVIK_REGISTER = 0xFFFF
