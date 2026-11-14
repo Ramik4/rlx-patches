@@ -106,7 +106,10 @@ fun MutableMethod.insertHook(
     }
 
     if (relocated.isNotEmpty()) {
-        val head = implementation.instructions[index].location
+        // Resolve the inserted head from the builder instruction itself. Reading
+        // implementation.instructions here runs dexlib's offset fix-up while the
+        // relocated labels are temporarily detached and can fail on an unplaced label.
+        val head = typedBlock.emitted.first().location
         relocated.forEach { label -> head.labels.add(label) }
     }
 
