@@ -25,12 +25,12 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.addFreeRegisters
+import app.morphe.patcher.util.addMethod
 import app.morphe.patcher.util.addPatchInterface
 import app.morphe.patcher.util.findFreeRegister
 import app.morphe.patcher.util.getFreeRegisterProvider
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
-import app.morphe.patches.shared.misc.bridge.addBridge
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.fix.proto.immutableMethodRef
 import app.morphe.patches.shared.misc.fix.proto.mutableCopyMethodRef
@@ -160,12 +160,12 @@ internal fun implementPivotBarItemBuilder(placeholder: Fingerprint) {
 
     placeholder.classDef.apply {
         methods.remove(placeholderMethod)
-        addBridge(
-            placeholderMethod.name,
-            listOf("[B"),
-            "Ljava/lang/Object;",
-            3,
-            """
+        addMethod(
+            name = placeholderMethod.name,
+            accessFlags = AccessFlags.getAccessFlagsForMethod(placeholderMethod.accessFlags).toList(),
+            returnType = "Ljava/lang/Object;",
+            parameters = listOf("[B"),
+            smali = """
                 # The endpoints are extensions, which are lost if parsed without the registry.
                 sget-object v0, $pivotBarItemType->a:$pivotBarItemType
                 invoke-static { }, Lcom/google/protobuf/ExtensionRegistryLite;->getGeneratedRegistry()Lcom/google/protobuf/ExtensionRegistryLite;
@@ -179,8 +179,7 @@ internal fun implementPivotBarItemBuilder(placeholder: Fingerprint) {
                 invoke-virtual { v0, v1 }, ${factory.returnType}->orElse(Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object v0
                 return-object v0
-            """,
-            placeholderMethod.accessFlags
+            """
         )
     }
 }
@@ -272,6 +271,7 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_navigation_bar_glass", summary = true),
             NonInteractivePreference(
                 key = "morphe_navigation_bar_glass_opacity",
+                titleKey = "morphe_glass_opacity_title",
                 tag = "app.morphe.extension.shared.settings.preference.SeekBarPreference"
             ),
             SwitchPreference("morphe_navigation_bar_glass_round", summary = true),
@@ -397,10 +397,7 @@ val navigationBarPatch = patch(
                 addPatchInterface(
                     PIVOT_BAR_ACCESS_INTERFACE,
                     "patch_getSystemButtonsRoom",
-                    """
-                        iget v0, p0, $roomField
-                        return v0
-                    """
+                    roomField
                 )
 
                 // The glass style keeps some room below the buttons, so the capsule floats above
@@ -408,41 +405,42 @@ val navigationBarPatch = patch(
                 // so the room is kept wherever the padding is set.
                 // The room is added to the height when the bar is measured, also while the app
                 // animates the height of the bar to hide it.
-                addBridge(
-                    "onMeasure", listOf("I", "I"), "V", 3,
-                    """
+                addMethod(
+                    name = "onMeasure",
+                    accessFlags = listOf(AccessFlags.PROTECTED),
+                    parameters = listOf("I", "I"),
+                    smali = """
                         invoke-static { p0, p2 }, $EXTENSION_CLASS->getNavigationBarHeightMeasureSpec(Landroid/view/View;I)I
                         move-result p2
                         invoke-super { p0, p1, p2 }, $superclass->onMeasure(II)V
                         return-void
-                    """,
-                    AccessFlags.PROTECTED.value
+                    """
                 )
 
                 // The app moves the bar out of the screen by the height it gives the bar, while the
                 // player is dragged and when the bar is hidden on scroll, so the room added to the
                 // height would stay on screen. The bar is moved down by that room as well.
-                addBridge(
-                    "setTranslationY", listOf("F"), "V", 2,
-                    """
+                addMethod(
+                    name = "setTranslationY",
+                    parameters = listOf("F"),
+                    smali = """
                         invoke-static { p0, p1 }, $EXTENSION_CLASS->getNavigationBarTranslationY(Landroid/view/View;F)F
                         move-result p1
                         invoke-super { p0, p1 }, $superclass->setTranslationY(F)V
                         return-void
-                    """,
-                    AccessFlags.PUBLIC.value
+                    """
                 )
 
                 listOf("setPadding", "setPaddingRelative").forEach { name ->
-                    addBridge(
-                        name, listOf("I", "I", "I", "I"), "V", 5,
-                        """
+                    addMethod(
+                        name = name,
+                        parameters = listOf("I", "I", "I", "I"),
+                        smali = """
                             invoke-static { p0, p4 }, $EXTENSION_CLASS->getNavigationBarPadding(Landroid/view/View;I)I
                             move-result p4
                             invoke-super { p0, p1, p2, p3, p4 }, $superclass->$name(IIII)V
                             return-void
-                        """,
-                        AccessFlags.PUBLIC.value
+                        """
                     )
                 }
             }
@@ -674,7 +672,7 @@ val navigationBarPatch = patch(
             // The app places the miniplayer and other views above the height it keeps for the navigation bar,
             // which it sets to none only when it hides the bar itself. The extension sets the height again
             // when it hides or shows the bar, and the height is none while the bar is hidden on scroll.
-            setBottomUiHeightFingerprint(BottomUiEnumFingerprint.originalClassDef.type).let {
+            SetBottomUiHeightFingerprint.let {
                 it.method.addInstructions(
                     0,
                     """
@@ -895,7 +893,7 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_hide_toolbar_create_button", titleKey = "morphe_hide_create_button_title"),
             SwitchPreference("morphe_hide_toolbar_microphone_button"),
             SwitchPreference("morphe_hide_toolbar_notification_button", titleKey = "morphe_hide_notifications_button_title"),
-            SwitchPreference("morphe_hide_toolbar_search_button"),
+            SwitchPreference("morphe_hide_toolbar_search_button", titleKey = "morphe_hide_search_button_title"),
             SwitchPreference("morphe_show_toolbar_settings_button", titleKey = "morphe_show_settings_button_title"),
             SwitchPreference(
                 "morphe_show_toolbar_settings_button_type",
@@ -1108,15 +1106,15 @@ val navigationBarPatch = patch(
                 if (methods.any { method -> method.name == "setEnabled" }) {
                     throw PatchException("MediaRouteButton already overrides setEnabled")
                 }
-                addBridge(
-                    "setEnabled", listOf("Z"), "V", 2,
-                    """
+                addMethod(
+                    name = "setEnabled",
+                    parameters = listOf("Z"),
+                    smali = """
                         invoke-static { p0, p1 }, $EXTENSION_CLASS->getToolbarCastButtonEnabled(Landroid/view/View;Z)Z
                         move-result p1
                         invoke-super { p0, p1 }, $superclass->setEnabled(Z)V
                         return-void
-                    """,
-                    AccessFlags.PUBLIC.value
+                    """
                 )
             }
         }
@@ -1323,11 +1321,7 @@ val navigationBarPatch = patch(
                 val insertRegister =
                     getInstruction<TwoRegisterInstruction>(insertIndex).registerA
 
-                val protoListBuilderMethod = Fingerprint(
-                    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-                    returnType = insertMatch.fieldReference.type,
-                    parameters = listOf("Ljava/util/Collection;")
-                ).method
+                val protoListBuilderMethod = ProtoListFromCollectionFingerprint.method
 
                 addInstructions(
                     insertIndex,
@@ -1348,14 +1342,7 @@ val navigationBarPatch = patch(
                     // before the guide response is loaded, so the browse endpoint extension is set.
                     // Inserted at the same index as above, so the button is added before the Search
                     // and Settings buttons.
-                    val iconType = PivotBarItemProtoFactoryFingerprint.method.parameterTypes[2].toString()
-                    // Enum constant names are obfuscated, so the icon type is found by its value.
-                    val iconTypeLookupMethod = Fingerprint(
-                        definingClass = iconType,
-                        isStatic = true,
-                        returnType = iconType,
-                        parameters = listOf("I")
-                    ).originalMethod
+                    val iconTypeLookupMethod = IconTypeFromValueFingerprint.originalMethod
 
                     val pivotBarItemOptionalType = PivotBarRendererFingerprint.method.returnType
                     // Non range invoke instructions, so 4-bit registers are required.
