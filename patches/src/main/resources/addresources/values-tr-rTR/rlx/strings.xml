@@ -92,7 +92,10 @@
     <string name="morphe_yandex_vot_progress_ring_thickness_summary">Oynatıcı düğmesinin çevresindeki ilerleme halkasının kalınlığı</string>
     <string name="morphe_yandex_vot_audio_preparing">Orijinal ses hazırlanıyor…</string>
     <string name="morphe_yandex_vot_audio_uploading">Ses Yandex\'e gönderiliyor… %1$d/%2$d</string>
-    <string name="morphe_yandex_vot_request_error">Çeviri şu anda kullanılamıyor. Daha sonra tekrar deneyin</string>
+    <string name="morphe_yandex_vot_network_error">Yandex çeviri hizmetine bağlanılamadı. VPN veya proxy ayarlarınızı kontrol edin</string>
+    <string name="morphe_yandex_vot_server_error">Yandex bu videonun çeviri isteğini reddetti</string>
+    <string name="morphe_yandex_vot_response_error">Yandex ses parçası olmadan bir çeviri döndürdü</string>
+    <string name="morphe_yandex_vot_session_error">Yandex çeviri oturumu oluşturulamadı</string>
     <string name="morphe_yandex_vot_rlx_attribution">sashade8\'in YaVoT\'una dayanır; Jav1x, anddea, MarcaDian ve Ramik4\'ün katkılarıyla. Zamanlama ve eşgüdüm Dual VoT\'tan; Yandex API istemcisi FOSWLY\'nin vot.js\'ini izler</string>
 
     <!-- Save to device. Based on the downloader of lavinhoque33 (anddea/revanced-patches#1883).

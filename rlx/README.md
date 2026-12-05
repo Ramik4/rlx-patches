@@ -270,6 +270,11 @@ Translation (ilyhalight). Maintained here as RLX code, not as a subtree.
   of the button, YT Morphe 1.49.0-dev.9); API client updated to vot.js 3.2.5 (component version,
   user agent, browser client hints, session request signature, empty-audio file id); network and
   API failures stop the translation with a short notice and never crash the app.
+- From Dual VoT (2.5.0-dualvot.8.5.4): separate notices for a network failure, a request Yandex rejected, a
+  translation without audio and a failed session; a response without a status is not taken for a rejected
+  request; without an estimate from Yandex no countdown is made up (the button stays in its waiting state, and a
+  running countdown is kept). Not taken yet: the upload of the original audio for videos Yandex has not
+  translated yet (player media transport, multipart upload), and its diagnostics.
 - YouTube Music: not supported. Music has none of the player button and video hooks the
   translation needs, and its content is mostly music, which Yandex usually does not translate.
 

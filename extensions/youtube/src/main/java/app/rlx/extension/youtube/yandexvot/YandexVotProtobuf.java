@@ -60,6 +60,9 @@ import java.nio.charset.StandardCharsets;
 public class YandexVotProtobuf {
 
     // Wire types
+    /** Status of a response that has none (Dual VoT): not taken for a failed translation (0). */
+    static final int STATUS_MISSING = -1;
+
     private static final int WIRETYPE_VARINT = 0;
     private static final int WIRETYPE_64BIT = 1;
     private static final int WIRETYPE_LENGTH_DELIMITED = 2;
@@ -185,7 +188,7 @@ public class YandexVotProtobuf {
     public static class TranslationResponse {
         public String url;
         public double duration;
-        public int status;
+        public int status = STATUS_MISSING;
         public int remainingTime = -1;
         public String translationId;
         public String language;

@@ -108,7 +108,10 @@
     <string name="morphe_yandex_vot_progress_ring_thickness_summary">Thickness of the progress ring around the player button</string>
     <string name="morphe_yandex_vot_audio_preparing">Preparing the original audio…</string>
     <string name="morphe_yandex_vot_audio_uploading">Sending audio to Yandex… %1$d/%2$d</string>
-    <string name="morphe_yandex_vot_request_error">Translation is not available right now. Try again later</string>
+    <string name="morphe_yandex_vot_network_error">Could not connect to the Yandex translation service. Check your VPN or proxy</string>
+    <string name="morphe_yandex_vot_server_error">Yandex rejected the translation request for this video</string>
+    <string name="morphe_yandex_vot_response_error">Yandex returned a translation without an audio track</string>
+    <string name="morphe_yandex_vot_session_error">Could not create a Yandex translation session</string>
     <string name="morphe_yandex_vot_rlx_attribution">Based on YaVoT by sashade8, with work of Jav1x, anddea, MarcaDian and Ramik4. Timing and coordination from Dual VoT; the Yandex API client follows vot.js by FOSWLY</string>
 
     <!-- Save to device. Based on the downloader of lavinhoque33 (anddea/revanced-patches#1883).
