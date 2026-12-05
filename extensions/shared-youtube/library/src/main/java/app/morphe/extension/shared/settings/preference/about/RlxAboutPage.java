@@ -123,6 +123,14 @@ public final class RlxAboutPage {
     }
 
     /**
+     * @return If the RLX update notice is offered (on the about page and at app start). Builds that check for
+     * updates of their own (YT Morphe) return false here while patching.
+     */
+    public static boolean offersUpdateNotice() {
+        return true;
+    }
+
+    /**
      * @return If the [latest] release is newer than the installed RLX Patches.
      */
     public static boolean isNewerThanInstalled(String latest) {
@@ -284,14 +292,16 @@ public final class RlxAboutPage {
         html.append("</div></div>");
 
         // Updates: the in-app notice of a new RLX release (Morphe's setting, which RLX shows here).
-        html.append("<div class=\"section\">")
-                .append(AboutDialogStyle.sectionTitle(str("rlx_about_updates")))
-                .append("<div class=\"settings-group\"><a href=\"").append(UPDATE_NOTICE_PLACEHOLDER_URL)
-                .append("\" class=\"settings-item\"><div class=\"item-text\"><div class=\"item-title\">")
-                .append(AboutDialogStyle.escapeHtml(str("rlx_update_notice_title")))
-                .append("</div><div class=\"item-subtitle\" id=\"").append(UPDATE_NOTICE_STATE_ID).append("\">")
-                .append(AboutDialogStyle.escapeHtml(updateNoticeSummary()))
-                .append("</div></div></a></div></div>");
+        if (offersUpdateNotice()) {
+            html.append("<div class=\"section\">")
+                    .append(AboutDialogStyle.sectionTitle(str("rlx_about_updates")))
+                    .append("<div class=\"settings-group\"><a href=\"").append(UPDATE_NOTICE_PLACEHOLDER_URL)
+                    .append("\" class=\"settings-item\"><div class=\"item-text\"><div class=\"item-title\">")
+                    .append(AboutDialogStyle.escapeHtml(str("rlx_update_notice_title")))
+                    .append("</div><div class=\"item-subtitle\" id=\"").append(UPDATE_NOTICE_STATE_ID).append("\">")
+                    .append(AboutDialogStyle.escapeHtml(updateNoticeSummary()))
+                    .append("</div></div></a></div></div>");
+        }
 
         // Credits.
         html.append("<div class=\"section\">")

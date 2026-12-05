@@ -13,6 +13,7 @@ import app.morphe.patches.music.shared.MusicActivityOnCreateFingerprint
 import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import app.rlx.patches.shared.moveToRlxCustomizations
 import app.rlx.patches.shared.RLX_APP_GROUP_KEY
+import app.rlx.patches.shared.addAboutSection
 import app.rlx.patches.shared.putIntoGroup
 import app.rlx.patches.shared.rlxCorePatch
 import app.rlx.patches.shared.showGroupFirst
@@ -49,6 +50,7 @@ val rlxSettingsPatch = rlxCorePatch(
 fun moveRlxCustomizations() {
     PreferenceScreen.showGroupFirst(RLX_APP_GROUP_KEY)
     PreferenceScreen.putIntoGroup(RLX_CUSTOMIZATIONS_SCREEN, RLX_APP_GROUP_KEY, first = true)
+    PreferenceScreen.addAboutSection()
     moveToRlxCustomizations(
         settings = PreferenceScreen,
         target = RLX_CUSTOMIZATIONS_SCREEN,

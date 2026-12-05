@@ -38,7 +38,7 @@ public final class RlxUpdateNotice {
      */
     public static void showNoticeIfNeeded(Activity activity) {
         try {
-            if (checkedThisSession
+            if (checkedThisSession || !RlxAboutPage.offersUpdateNotice()
                     || SharedSettings.PATCHES_UPDATE_NOTICE.get() == PatchesUpdateNoticePatch.UpdateNoticeType.OFF) {
                 return;
             }

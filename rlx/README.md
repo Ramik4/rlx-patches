@@ -135,7 +135,10 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   1. *App* (*Uygulama*) is the first section, and *RLX Customizations* its first screen (YouTube and YouTube Music).
   2. *Downloads* (*İndirmeler*, YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen
      (from *General*), *Download post images* (from *Feed*), then *Save to device*.
-  3. *Video → Audio → Voice over translation* (*Video seslendirme çevirisi*, YouTube): *Voice over translation
+  3. *About* (*Hakkında*), the last section, when a screen is in no section (such as *Updates* of the YT Morphe
+     builds): those screens, then Morphe's *About* entry (from *Miscellaneous*; with the search bar on, Morphe
+     shows *About* in the toolbar instead). Without such screens, Morphe's layout is kept.
+  4. *Video → Audio → Voice over translation* (*Video seslendirme çevirisi*, YouTube): *Voice over translation
      (Yandex)* and Morphe's translation of the captions, titled *Captions read aloud (Morphe)*.
 
   Morphe keeps its sections, the list of screens and the categories of a screen private, so RLX reads them by
@@ -146,7 +149,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   releases instead (`RlxUpdateNotice`, hooked at the start of Morphe's `showNoticeIfNeeded`): once per app start,
   with the latest release the about page reads, *Update* opens Morphe Manager and *Ignore* skips that release. The
   setting is switched on the about page (on by default, RLX default `stable`) and taken out of Morphe's settings
-  screen; its key and the settings export do not change.
+  screen; its key and the settings export do not change. Builds that check for updates of their own (YT Morphe)
+  return false from `RlxAboutPage.offersUpdateNotice()` while patching: no notice and no switch.
 - **Exported downloads**: videos exported from the downloads of the app (Morphe's *Export*) go to
   `Download/YouTube` (YouTube Music: `Download/YouTube Music`), next to the files of *Save to device*,
   instead of `Download/Morphe videos` (the folder names in Morphe's `OfflineVideoExporter` are replaced

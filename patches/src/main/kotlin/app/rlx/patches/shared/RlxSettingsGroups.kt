@@ -16,6 +16,9 @@ internal const val RLX_APP_GROUP_KEY = "morphe_settings_group_app"
 /** Key of Morphe's "Content" section of the settings root. */
 internal const val RLX_CONTENT_GROUP_KEY = "morphe_settings_group_content"
 
+/** Key of Morphe's "About" entry of the settings root. */
+private const val ABOUT_KEY = "morphe_about"
+
 /*
  * Morphe keeps the screens, sections and categories of its settings private. RLX reads them by reflection to put its
  * screens into Morphe's sections; if Morphe changes how it keeps them, a warning is logged and the Morphe order is kept.
@@ -84,3 +87,24 @@ internal fun categoriesOf(screen: BasePreferenceScreen.Screen): List<BasePrefere
 /** All preferences of [screen] and its categories (the sets they are kept in). */
 internal fun preferenceSetsOf(screen: BasePreferenceScreen.Screen): List<MutableSet<BasePreference>> =
     listOf(screen.preferences) + categoriesOf(screen).map { it.preferences }
+
+/**
+ * The last section of the settings root, *About* (RLX): screens that are in no section, such as the update check
+ * of the YT Morphe builds, then Morphe's *About* entry, which is moved here from the end of *Miscellaneous*.
+ * Without such screens, *About* stays where Morphe puts it.
+ */
+internal fun BasePreferenceScreen.addAboutSection() {
+    val orphans = allScreens().filter { it.group == null && it.parent == null && it.key?.startsWith("morphe_rlx_") != true }
+    if (orphans.isEmpty()) return
+    val groups = groups() ?: return
+    val about = groups.firstNotNullOfOrNull { group ->
+        group.preferences.firstOrNull { it.key == ABOUT_KEY }?.let { group to it }
+    }
+
+    val section = Group("rlx_settings_group_about", titleKey = "morphe_about_screen_title")
+    orphans.forEach { putIntoGroup(it, section.key, first = false) }
+    about?.let { (group, preference) ->
+        group.preferences.remove(preference)
+        section.addPreferences(preference)
+    }
+}
