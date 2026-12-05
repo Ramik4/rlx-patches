@@ -76,6 +76,9 @@ final class OfflinePickerSheet {
     private final ProgressBar loading;
     private final OfflineSponsorBlock.Picker sponsorPicker;
     private boolean dismissed;
+    /** The audio language picked for a video with several (lavinhoque33), null for the default one. */
+    @Nullable
+    private OfflineFormats.AudioTrack selectedTrack;
 
     private final int foreground;
     private final int secondary;
@@ -161,6 +164,12 @@ final class OfflinePickerSheet {
 
     OfflineSponsorBlock.Selection sponsorSelection() {
         return sponsorPicker.selection();
+    }
+
+    /** @return {@link OfflineFormats.AudioTrack#id()} of the picked language, null for the default one. */
+    @Nullable
+    String audioTrackId() {
+        return selectedTrack == null ? null : selectedTrack.id();
     }
 
     void dismiss() {
@@ -257,8 +266,18 @@ final class OfflinePickerSheet {
             OfflineSubtitlePicker.add(activity, list, resolved.captions(), foreground);
             sponsorPicker.add(activity, list, foreground);
         }
-        addVideoSection(list, resolved, video -> once.accept(() -> onPick.accept(video)));
-        addAudioSection(list, resolved, audio -> once.accept(() -> onPick.accept(audio)));
+        // The qualities and the audio follow the audio language, so they are drawn again when it changes.
+        LinearLayout formats = new LinearLayout(activity);
+        formats.setOrientation(LinearLayout.VERTICAL);
+        Runnable[] showFormatRows = new Runnable[1];
+        showFormatRows[0] = () -> {
+            formats.removeAllViews();
+            addAudioTrackRow(formats, resolved, showFormatRows[0]);
+            addVideoSection(formats, resolved, video -> once.accept(() -> onPick.accept(video)));
+            addAudioSection(formats, resolved, audio -> once.accept(() -> onPick.accept(audio)));
+        };
+        showFormatRows[0].run();
+        list.addView(formats);
         addThumbnailSection(list, () -> once.accept(onThumbnail));
 
         addCappedList(list, str("morphe_offline_picker_footer",
@@ -275,16 +294,37 @@ final class OfflinePickerSheet {
         }
     }
 
+    /** The audio language, only for videos with more than one (lavinhoque33). */
+    private void addAudioTrackRow(LinearLayout list, OfflineFormats.Resolved resolved, Runnable onChanged) {
+        List<OfflineFormats.AudioTrack> tracks = resolved.audioTracks();
+        if (tracks.size() < 2) return;
+
+        OfflineFormats.AudioTrack current = selectedTrack != null ? selectedTrack : resolved.defaultTrack();
+        list.addView(row(str("morphe_offline_audio_track"), null, current == null ? "" : current.name(), -1, v -> {
+            String[] names = new String[tracks.size()];
+            for (int index = 0; index < names.length; index++) names[index] = tracks.get(index).name();
+            OfflineUi.showChoices(activity, str("morphe_offline_audio_track"), names,
+                    Math.max(0, tracks.indexOf(current)), foreground, which -> {
+                        OfflineFormats.AudioTrack picked = tracks.get(which);
+                        // The default track is downloaded as a plain download is.
+                        selectedTrack = picked.equals(resolved.defaultTrack()) ? null : picked;
+                        onChanged.run();
+                    });
+        }));
+    }
+
     private void addVideoSection(LinearLayout list, OfflineFormats.Resolved resolved,
                                  Consumer<OfflineFormats.Stream> onPick) {
         list.addView(sectionTitle(str("morphe_offline_picker_subtitle")));
         if (OfflineOptions.allVideoCodecsOff()) list.addView(note(str("morphe_offline_codecs_all_off")));
 
-        List<OfflineFormats.Stream> videos = onePerQuality(OfflineOptions.filterVideos(resolved.videos()));
+        List<OfflineFormats.Stream> videos = onePerQuality(
+                OfflineOptions.filterVideos(resolved.videosWithAudio(audioTrackId())));
         if (videos.isEmpty()) list.addView(note(str("morphe_offline_picker_no_video_match")));
         for (OfflineFormats.Stream video : videos) {
-            long size = video.contentLength() > 0 && resolved.audioFor(video).contentLength() > 0
-                    ? video.contentLength() + resolved.audioFor(video).contentLength()
+            OfflineFormats.Stream audio = resolved.audioFor(video, audioTrackId());
+            long size = video.contentLength() > 0 && audio != null && audio.contentLength() > 0
+                    ? video.contentLength() + audio.contentLength()
                     : -1;
             list.addView(row(OfflineDownloader.qualityLabel(video), badge(video), videoDetail(video), size,
                     v -> onPick.accept(video)));
@@ -313,7 +353,7 @@ final class OfflinePickerSheet {
     private void addAudioSection(LinearLayout list, OfflineFormats.Resolved resolved,
                                  Consumer<OfflineFormats.Stream> onPick) {
         // RLX: audio only as M4A (the AAC stream as it is), no Ogg file.
-        List<OfflineFormats.Stream> audio = OfflineOptions.filterAudio(resolved.audioOnly());
+        List<OfflineFormats.Stream> audio = OfflineOptions.filterAudio(resolved.audioOnly(audioTrackId()));
         audio.removeIf(stream -> OfflineFormats.CODEC_OPUS.equals(stream.codec()));
         if (audio.isEmpty()) return;
 

@@ -72,7 +72,9 @@ final class OfflineThumbnails {
     static Uri save(Context context, Image image, String baseName) throws IOException {
         String displayName = baseName + "." + image.extension();
         String folder = OfflineOptions.thumbnailFolder();
-        Uri existing = OfflineMediaStore.find(context, OfflineMediaStore.Collection.IMAGE, folder, displayName);
+        // Without the video id in the name, an image of that name may be of another video with the same title.
+        Uri existing = OfflineOptions.includeVideoIdInFileNames()
+                ? OfflineMediaStore.find(context, OfflineMediaStore.Collection.IMAGE, folder, displayName) : null;
         if (existing != null) return existing;
 
         OfflineMediaStore.Pending pending = OfflineMediaStore.create(context, OfflineMediaStore.Collection.IMAGE,

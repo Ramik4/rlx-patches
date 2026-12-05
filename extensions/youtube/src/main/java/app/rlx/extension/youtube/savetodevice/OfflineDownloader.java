@@ -121,8 +121,13 @@ public final class OfflineDownloader {
         volatile OfflineFormats.Stream stream;
         final OfflineCaptions.Selection subtitles;
         final OfflineSponsorBlock.Selection sponsor;
+        /** {@link OfflineFormats.AudioTrack#id()} of the chosen language (lavinhoque33), null for the default. */
+        @Nullable
+        final String audioTrackId;
 
-        Task(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream, OfflineSponsorBlock.Selection sponsor) {
+        Task(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream, OfflineSponsorBlock.Selection sponsor,
+             @Nullable String audioTrackId) {
+            this.audioTrackId = audioTrackId;
             this.key = OfflineVideo.keyOf(resolved.videoId(), stream.isAudioOnly());
             this.videoId = resolved.videoId();
             this.title = resolved.title();
@@ -137,6 +142,7 @@ public final class OfflineDownloader {
 
         /** A playlist entry. Stream urls expire, so the stream is chosen when the task starts. */
         Task(String videoId, String title, int index, Batch batch) {
+            this.audioTrackId = null;
             this.key = OfflineVideo.keyOf(videoId, false);
             this.videoId = videoId;
             this.title = title;
@@ -304,7 +310,7 @@ public final class OfflineDownloader {
             if (savedKeys.contains(OfflineVideo.keyOf(resolved.videoId(), stream.isAudioOnly()))) {
                 Utils.showToastShort(str("morphe_offline_already_downloaded"));
             } else {
-                enqueue(resolved, stream, sheet.sponsorSelection());
+                enqueue(resolved, stream, sheet.sponsorSelection(), sheet.audioTrackId());
             }
         }, () -> {
             sheet.dismiss();
@@ -386,8 +392,8 @@ public final class OfflineDownloader {
     // endregion
 
     private static void enqueue(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream,
-                                OfflineSponsorBlock.Selection sponsor) {
-        Task task = new Task(resolved, stream, sponsor);
+                                OfflineSponsorBlock.Selection sponsor, @Nullable String audioTrackId) {
+        Task task = new Task(resolved, stream, sponsor, audioTrackId);
         synchronized (tasks) {
             if (tasks.containsKey(task.key)) {
                 Utils.showToastShort(str("morphe_offline_already_downloading"));
@@ -397,15 +403,18 @@ public final class OfflineDownloader {
             task.future = queue.submit(() -> run(task));
         }
         Logger.printInfo(() -> "Queued " + task.key + " at " + task.qualityLabel + " " + stream.codec()
-                + " (itag " + stream.itag() + describeAudio(resolved, stream) + ")");
+                + " (itag " + stream.itag() + describeAudio(resolved, stream, audioTrackId) + ")");
         Utils.showToastShort(str("morphe_offline_download_started"));
         // The user just picked a quality, so the app is in the foreground and may start the service.
         OfflineServiceHooks.startDownloadForeground();
         notifyChanged(true);
     }
 
-    private static String describeAudio(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream) {
-        return stream.isAudioOnly() ? "" : ", audio itag " + resolved.audioFor(stream).itag();
+    private static String describeAudio(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream,
+                                        @Nullable String audioTrackId) {
+        String track = audioTrackId == null ? "" : ", audio track " + audioTrackId;
+        OfflineFormats.Stream audio = resolved.audioFor(stream, audioTrackId);
+        return stream.isAudioOnly() || audio == null ? track : ", audio itag " + audio.itag() + track;
     }
 
     // endregion
@@ -652,8 +661,8 @@ public final class OfflineDownloader {
                         ? OfflineFormats.resolve(task.videoId, next, stream.premium() && stream.hls(),
                                 !task.subtitles.tracks().isEmpty())
                         : null;
-                final OfflineFormats.Stream match = other == null ? null : other.find(stream.key());
-                if (match == null) throw ex;
+                final OfflineFormats.Stream match = other == null ? null : other.find(stream.key(), task.audioTrackId);
+                if (match == null || !match.isAudioOnly() && other.audioFor(match, task.audioTrackId) == null) throw ex;
 
                 Logger.printInfo(() -> "HTTP 403 for " + task.key + ", retrying with client #" + other.clientIndex());
                 task.resolved = other;
@@ -666,7 +675,10 @@ public final class OfflineDownloader {
     private static List<Part> parts(Task task, File[] files) {
         List<Part> parts = new ArrayList<>(2);
         parts.add(new Part(task.stream, files[0]));
-        if (!task.stream.isAudioOnly()) parts.add(new Part(task.resolved.audioFor(task.stream), files[1]));
+        if (!task.stream.isAudioOnly()) {
+            OfflineFormats.Stream audio = task.resolved.audioFor(task.stream, task.audioTrackId);
+            parts.add(new Part(audio != null ? audio : task.resolved.audioFor(task.stream), files[1]));
+        }
         return parts;
     }
 
@@ -1211,7 +1223,10 @@ public final class OfflineDownloader {
         if (clean.startsWith(".")) clean = "_" + clean.substring(1);
         if (clean.length() > 120) clean = clean.substring(0, 120).trim();
         if (clean.isEmpty()) clean = "video";
-        return String.format(Locale.US, "%s [%s]", clean, videoId);
+        if (OfflineOptions.includeVideoIdInFileNames()) return String.format(Locale.US, "%s [%s]", clean, videoId);
+        // The title ends the name now, and some file systems refuse a trailing dot or space.
+        clean = clean.replaceAll("[. ]+$", "");
+        return clean.isEmpty() ? "video" : clean;
     }
 
     static String displayName(String title, String videoId, String extension) {

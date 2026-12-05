@@ -115,6 +115,11 @@ final class OfflineOptions {
 
     // region files
 
+    /** File names like "Title [videoId]", or just "Title" (a number is added when the name is taken). */
+    static boolean includeVideoIdInFileNames() {
+        return SaveToDeviceSettings.FILE_NAME_VIDEO_ID.get();
+    }
+
     static boolean saveThumbnailWithDownloads() {
         return SaveToDeviceSettings.SAVE_THUMBNAIL.get();
     }

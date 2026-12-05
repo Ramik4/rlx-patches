@@ -178,6 +178,11 @@
     <string name="morphe_offline_category_quality">Диапазон качества</string>
     <string name="morphe_offline_category_folders">Папки</string>
     <string name="morphe_offline_category_thumbnails">Миниатюры</string>
+    <string name="morphe_offline_category_file_names">Имена файлов</string>
+    <string name="morphe_offline_file_name_video_id_title">Добавлять ID видео в имена файлов</string>
+    <string name="morphe_offline_file_name_video_id_summary_on">Файлы называются как Название [ID видео]</string>
+    <string name="morphe_offline_file_name_video_id_summary_off">Файлы называются как Название. Если имя занято, добавляется номер</string>
+    <string name="morphe_offline_audio_track">Язык аудио</string>
     <string name="morphe_offline_codec_h264_title">Видео H.264</string>
     <string name="morphe_offline_codec_h264_summary_on">Предлагаются качества H.264 (MP4)</string>
     <string name="morphe_offline_codec_h264_summary_off">Качества H.264 скрыты</string>

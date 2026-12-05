@@ -137,6 +137,14 @@ private val saveToDeviceResourcePatch = patch {
                                 )
                             ),
                             PreferenceCategory(
+                                key = "morphe_offline_category_file_names",
+                                titleKey = "morphe_offline_category_file_names",
+                                sorting = Sorting.UNSORTED,
+                                preferences = setOf(
+                                    SwitchPreference("morphe_offline_file_name_video_id"),
+                                )
+                            ),
+                            PreferenceCategory(
                                 key = "morphe_offline_category_thumbnails",
                                 titleKey = "morphe_offline_category_thumbnails",
                                 sorting = Sorting.UNSORTED,

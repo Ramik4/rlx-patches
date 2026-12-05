@@ -190,6 +190,11 @@
     <string name="morphe_offline_category_quality">Quality range</string>
     <string name="morphe_offline_category_folders">Folders</string>
     <string name="morphe_offline_category_thumbnails">Thumbnails</string>
+    <string name="morphe_offline_category_file_names">File names</string>
+    <string name="morphe_offline_file_name_video_id_title">Include video ID in file names</string>
+    <string name="morphe_offline_file_name_video_id_summary_on">Files are named like Title [videoId]</string>
+    <string name="morphe_offline_file_name_video_id_summary_off">Files are named like Title. A number is added when that name is taken</string>
+    <string name="morphe_offline_audio_track">Audio language</string>
     <string name="morphe_offline_codec_h264_title">H.264 video</string>
     <string name="morphe_offline_codec_h264_summary_on">H.264 (MP4) qualities are offered</string>
     <string name="morphe_offline_codec_h264_summary_off">H.264 qualities are hidden</string>

@@ -84,4 +84,13 @@ message DownloadFormat {
   optional int64 contentLength = 12;
   optional int32 fps = 25;
   optional string qualityLabel = 26;
+  // The language of the audio of videos with more than one audio track.
+  optional DownloadAudioTrack audioTrack = 28;
+}
+
+message DownloadAudioTrack {
+  optional string displayName = 4;
+  // Such as "en.4".
+  optional string id = 5;
+  optional bool audioIsDefault = 6;
 }

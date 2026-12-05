@@ -183,7 +183,9 @@ final class OfflineSubtitle {
         }
         base = base.substring(0, end);
         String suffix = translation.isEmpty() ? ("asr".equals(kind) ? ".auto" : "") : "." + sanitize(translation);
-        return base + " [" + sanitize(videoId) + "]." + sanitize(language) + suffix
+        // The same base name as the video, so players find the subtitles next to it.
+        String id = OfflineOptions.includeVideoIdInFileNames() ? " [" + sanitize(videoId) + "]" : "";
+        return base + id + "." + sanitize(language) + suffix
                 + "." + ("vtt".equals(format) ? "vtt" : "srt");
     }
 
