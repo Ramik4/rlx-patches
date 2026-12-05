@@ -15,7 +15,6 @@ package app.rlx.extension.youtube.savetodevice;
 
 import static app.morphe.extension.shared.StringRef.str;
 
-import android.app.Dialog;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
@@ -32,7 +31,6 @@ import android.text.format.Formatter;
 import android.text.InputType;
 import android.util.LruCache;
 import android.util.TypedValue;
-import android.util.Pair;
 import android.view.CollapsibleActionView;
 import android.view.Gravity;
 import android.view.Menu;
@@ -63,6 +61,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntConsumer;
 
 import app.morphe.extension.shared.ui.CustomDialog;
+import app.rlx.extension.shared.RlxDialogs;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.theme.ThemeUtils;
@@ -332,24 +331,24 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
     }
 
     /** Uses the settings dialog layout, but keeps even AMOLED surfaces equal to the library background. */
-    private Pair<Dialog, LinearLayout> createLibraryDialog(String title, @Nullable String message,
-                                                          @Nullable EditText input, @Nullable Runnable onConfirm) {
-        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(
-                activity, title, message, input, null, onConfirm,
-                onConfirm == null ? null : () -> {}, null, null, true);
-        dialog.second.getBackground().mutate().setTint(ThemeUtils.getAppBackgroundColor());
-        if (input != null && message != null) {
-            TextView description = text(16, foreground, Integer.MAX_VALUE);
-            description.setText(message);
-            description.setPadding(0, 0, 0, Dim.dp(16));
-            dialog.second.addView(description, 1);
+    private CustomDialog createLibraryDialog(String title, @Nullable String message,
+                                             @Nullable View content, @Nullable Runnable onConfirm) {
+        CustomDialog.Builder builder = new CustomDialog.Builder(activity).setTitle(title);
+        if (message != null) builder.setMessage(message);
+        if (content != null) builder.addContent(content, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (onConfirm != null) builder.setOkButton(onConfirm).setCancelButton();
+        CustomDialog dialog = builder.build();
+        LinearLayout layout = RlxDialogs.layout(dialog);
+        if (layout != null && layout.getBackground() != null) {
+            layout.getBackground().mutate().setTint(ThemeUtils.getAppBackgroundColor());
         }
-
         return dialog;
     }
 
     private void showLibraryChoices(String title, String[] labels, int selected, IntConsumer onChosen) {
-        Pair<Dialog, LinearLayout> dialog = createLibraryDialog(title, null, null, null);
+        ScrollView scroll = new ScrollView(activity);
+        CustomDialog dialog = createLibraryDialog(title, null, scroll, null);
         LinearLayout choices = new LinearLayout(activity);
         choices.setOrientation(LinearLayout.VERTICAL);
 
@@ -369,18 +368,15 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
                 row.setCompoundDrawablePadding(Dim.dp(16));
             }
             row.setOnClickListener(view -> {
-                dialog.first.dismiss();
+                dialog.dismiss();
                 onChosen.accept(choice);
             });
             choices.addView(row, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
 
-        ScrollView scroll = new ScrollView(activity);
         scroll.addView(choices);
-        dialog.second.addView(scroll, 1, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        dialog.first.show();
+        dialog.show();
     }
 
     // region data
@@ -486,13 +482,13 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
                     }
                     // Otherwise the system asks for consent, and the next resume drops the entry
                     // if the user agreed.
-                }).first.show();
+                }).show();
     }
 
     private void confirmCancelAll() {
         createLibraryDialog(str("morphe_offline_cancel_all"),
                 str("morphe_offline_cancel_all_message", OfflineDownloader.getTasks().size()),
-                null, () -> OfflineDownloader.cancelAll(false)).first.show();
+                null, () -> OfflineDownloader.cancelAll(false)).show();
     }
     // endregion
 

@@ -29,7 +29,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.util.Pair;
 import android.widget.Switch;
 
 import androidx.annotation.Nullable;
@@ -193,20 +192,21 @@ final class OfflineUi {
         picker.setOpacitySliderEnabled(false);
         picker.setColor(initialColor | 0xFF000000);
 
-        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, title, null, null, null,
-                () -> onApplied.accept(picker.getColor() | 0xFF000000),
-                () -> {
-                },
-                str("morphe_settings_reset_color"),
-                () -> picker.setColor(defaultColor | 0xFF000000),
-                false);
-        LinearLayout layout = dialog.second;
-        layout.addView(picker, layout.getChildCount() - 1, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog.first.setOnDismissListener(ignored -> onDismiss.run());
-        dialog.first.setCanceledOnTouchOutside(false);
-        dialog.first.show();
-        return dialog.first;
+        Dialog dialog = new CustomDialog.Builder(context)
+                .setTitle(title)
+                .addContent(picker, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                .setOkButton(() -> onApplied.accept(picker.getColor() | 0xFF000000))
+                .setCancelButton()
+                .setNeutralButton(str("morphe_settings_reset_color"),
+                        () -> picker.setColor(defaultColor | 0xFF000000))
+                .keepOpenOnNeutralClick()
+                .build()
+                .getDialog();
+        dialog.setOnDismissListener(ignored -> onDismiss.run());
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+        return dialog;
     }
 
     private static Drawable dialogBackground(int foreground) {

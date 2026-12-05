@@ -16,9 +16,7 @@ package app.rlx.extension.youtube.savetodevice;
 import static app.morphe.extension.shared.StringRef.str;
 
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.res.ColorStateList;
-import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -120,14 +118,12 @@ final class OfflineSubtitlePicker {
         }
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(rows);
-        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(activity,
-                str(translated ? "morphe_offline_subtitles_translated"
-                        : "morphe_offline_subtitles_languages_title"),
-                null, null, null, () -> {
-                }, null, null, null, false);
-        LinearLayout layout = dialog.second;
-        layout.addView(scroll, layout.getChildCount() - 1, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        dialog.first.show();
+        new CustomDialog.Builder(activity)
+                .setTitle(str(translated ? "morphe_offline_subtitles_translated"
+                        : "morphe_offline_subtitles_languages_title"))
+                .addContent(scroll, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                .setOkButton()
+                .show();
     }
 }
