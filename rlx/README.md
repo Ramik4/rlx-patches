@@ -102,8 +102,6 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `patches/.../shared/layout/theme/BaseThemePatch.kt` | patch option *Light theme color*: *Soft light* (`#F0F0F0`); splash screen colors with the colors left to the app (`RlxTheme.kt`) |
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
-| `extensions/shared-youtube/.../shared/patches/BaseInAppDownloadsPatch.java` | quick download menu: `DOWNLOAD_CLIENTS` public |
-| `extensions/shared-youtube/.../innertube/player_response.proto` | quick download menu: `fps` and `qualityLabel` of a format |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
 | `extensions/shared-youtube/.../shared/patches/GmsCoreSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG-RE file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
@@ -116,10 +114,11 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 `app/rlx/patches/shared/RlxCorePatch.kt` is applied with the Morphe settings of each app
 (it cannot be left out, so the attribution is always there):
 
-- **RLX Customizations** (*RLX Özelleştirmeler*): a settings screen of its own, right below "About"
-  (the settings root is sorted by key, so its key starts with `morphe_settings_screen_00_`), with the
-  horizontal sliders icon. Morphe settings are moved there from *General* and *Miscellaneous* (`RlxCustomizations.kt`, called by the Morphe settings
-  patches right before the settings are written, so no Morphe patch knows about the screen), in groups:
+- **RLX Customizations** (*RLX Özelleştirmeler*): a settings screen of its own, the first screen of Morphe's
+  *App* section, which RLX shows first (`RlxSettingsGroups.kt`), with the horizontal sliders icon. Morphe settings
+  are moved there from any Morphe screen (*Appearance*, *Settings & backup* and others; `RlxCustomizations.kt`,
+  called by the Morphe settings patches right before the settings are written, so no Morphe patch knows about the
+  screen), in groups:
   1. *App name*, *App icon*, *Header logo*, *Startup animation* (and its duration), *Notification icon*
   2. *Font* (and the font file)
   3. *Dark theme* and *Light theme* colors (and their custom colors, and Morphe's switch to also change
@@ -130,26 +129,24 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   of a patch that is not applied is left out, with a warning in the log of the patching (so a setting
   Morphe renamed is noticed). Keys, values and the settings export do not change, so more settings can
   be moved by adding their keys to the list.
-- **Settings layout** (YouTube, `youtube/settings/RlxSettingsLayout.kt`, run with the RLX Customizations):
-  the screens of the RLX settings, in this order:
-  1. *About*, 2. *RLX Customizations*, 3. *General*, 4. *Feed*
-  5. *Video*, with *Voice over translation* (*Video seslendirme çevirisi*): *Voice over translation
-     (Yandex)* and Morphe's translation of the captions, titled *Captions read aloud (Morphe)*
-  6. *Player*
-  7. *Swipe and seekbar* (*Kaydırma ve Sardırma*): Morphe's *Swipe controls* and *Seekbar* screens
-  8. *Shorts*
-  9. *Downloads* (*İndirmeler*): the settings of Morphe's *Downloads* screen (from *Player*), *Download
-     post images* (from *Feed*), then *Save to device*
-  10. *Ads*
-  11. *Community services* (*Topluluk hizmetleri*): *Return YouTube Dislike*, *SponsorBlock*, *DeArrow*
-  12. *Miscellaneous* (screens Morphe adds later go right before it)
+- **Settings layout**: Morphe shows the settings root in titled sections (*Content*, *Playback*, *Integrations*,
+  *App*, *Miscellaneous*), each with its screens in the order they are declared. RLX keeps them and changes only
+  this (`RlxSettingsGroups.kt`, YouTube also `youtube/settings/RlxSettingsLayout.kt`):
+  1. *App* (*Uygulama*) is the first section, and *RLX Customizations* its first screen (YouTube and YouTube Music).
+  2. *Downloads* (*İndirmeler*, YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen
+     (from *General*), *Download post images* (from *Feed*), then *Save to device*.
+  3. *Video → Audio → Voice over translation* (*Video seslendirme çevirisi*, YouTube): *Voice over translation
+     (Yandex)* and Morphe's translation of the captions, titled *Captions read aloud (Morphe)*.
 
-  Morphe screens are moved as they are, so their keys, settings and search do not change. The settings root
-  is sorted by key at runtime, and Morphe writes it in reverse (each preference at the top of
-  `morphe_prefs*.xml`). When the settings are written, the RLX core puts the root in this order and makes it
-  keep it (`_sort_by_unsorted`); if they are not written yet, the Morphe order is kept. The list of root screens is private in Morphe's `BasePreferenceScreen`, so it
-  is read by reflection; if Morphe changes it, a warning is logged and the Morphe order is kept (the new
-  screens are then sorted after the Morphe screens). Icons of the new screens: `branding/settings_icons.py`.
+  Morphe keeps its sections, the list of screens and the categories of a screen private, so RLX reads them by
+  reflection; if Morphe changes them, a warning is logged and the Morphe order is kept. Morphe screens are moved as
+  they are, so their keys, settings and search do not change. The icons of the RLX screens are in
+  `resources/settings/drawable`, where Morphe copies the icons of all screens from (`branding/settings_icons.py`).
+- **Update notice**: Morphe's in-app notice of a new release (`morphe_patches_update_notice`) tells about RLX
+  releases instead (`RlxUpdateNotice`, hooked at the start of Morphe's `showNoticeIfNeeded`): once per app start,
+  with the latest release the about page reads, *Update* opens Morphe Manager and *Ignore* skips that release. The
+  setting is switched on the about page (on by default, RLX default `stable`) and taken out of Morphe's settings
+  screen; its key and the settings export do not change.
 - **Exported downloads**: videos exported from the downloads of the app (Morphe's *Export*) go to
   `Download/YouTube` (YouTube Music: `Download/YouTube Music`), next to the files of *Save to device*,
   instead of `Download/Morphe videos` (the folder names in Morphe's `OfflineVideoExporter` are replaced
@@ -168,9 +165,10 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   `RlxAboutPage` is an RLX file in Morphe's `...settings.preference.about` package): the RLX Patches
   icon (`patches-bundle.png`, bundled as `app/rlx/icon.png` and written into `RlxInfo.iconBase64()`
   while patching) and name, the version and the Morphe base version (with a *Test build* badge for test
-  builds), whether a newer RLX release is out (GitHub API, once per app start; the update button opens
-  Morphe Manager), links (RLX Patches, YTindir, Morphe Patches, Morphe, Morphe's contributors), the
-  credits and the license notice. A tap on the version shows the notes of the latest release (its
+  builds), the patched app and its version (*YouTube 21.47.483*), whether a newer RLX release is out (GitHub API,
+  once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir and Morphe Patches,
+  the only link to Morphe on the page), *Updates* with the switch of the in-app update notice, the credits and the
+  license notice. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in

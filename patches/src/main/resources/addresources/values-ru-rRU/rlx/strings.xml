@@ -2,15 +2,16 @@
 <resources>
     <string name="rlx_customizations_screen_title">Персонализация RLX</string>
     <string name="rlx_downloads_screen_title">Загрузки</string>
-    <string name="rlx_swipe_seekbar_screen_title">Жесты и полоса прогресса</string>
-    <string name="rlx_swipe_seekbar_screen_summary">Управление жестами, полоса прогресса</string>
-    <string name="rlx_community_screen_title">Сервисы сообщества</string>
     <string name="rlx_vot_screen_title">Закадровый перевод видео</string>
     <string name="rlx_vot_morphe_title">Озвучивание субтитров (Morphe)</string>
     <string name="rlx_about_component">На основе Morphe Patches %s</string>
     <string name="rlx_about_test_build">Тестовая сборка</string>
     <string name="rlx_about_links">Ссылки</string>
-    <string name="rlx_about_morphe_contributors">Участники Morphe</string>
+    <string name="rlx_about_updates">Обновления</string>
+    <string name="rlx_update_notice_title">Уведомлять о новых версиях RLX</string>
+    <string name="rlx_update_notice_on">Вкл.: при запуске приложения</string>
+    <string name="rlx_update_notice_off">Выкл.</string>
+    <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (установлено: %2$s)</string>
     <string name="rlx_about_credits">Благодарности</string>
     <string name="rlx_about_credit_revanced">Предыдущая работа, на которой основаны Morphe Patches</string>
     <string name="rlx_about_credit_microg">Сервисы Google</string>

@@ -58,18 +58,23 @@ private val customizations = listOf(
     ),
 )
 
+/** Morphe's setting of the in-app update notice, which RLX shows on its about page. */
+private const val UPDATE_NOTICE_KEY = "morphe_patches_update_notice"
+
 /** The number of [customizations] groups before the settings added to the screen directly. */
 private const val RLX_GROUPS_BEFORE = 3
 
 /**
- * Moves the Morphe settings of [customizations] from [sources] to the RLX Customizations screen [target].
+ * Moves the Morphe settings of [customizations] from the screens of [settings] to the RLX Customizations screen
+ * [target].
  * Called by the Morphe settings patch of the app when all patches added their settings, right before the
  * settings are written (RLX hook), so no Morphe patch needs to know about the RLX screen.
  */
 internal fun moveToRlxCustomizations(
-    sources: List<BasePreferenceScreen.Screen>,
+    settings: BasePreferenceScreen,
     target: BasePreferenceScreen.Screen,
 ) {
+    val sources = settings.allScreens().filter { it != target }
     val missing = mutableListOf<String>()
     val groups = customizations.map { ids ->
         ids.mapNotNull { id -> sources.firstNotNullOfOrNull { takeSetting(it, id) }.also { if (it == null) missing += id } }
@@ -80,6 +85,9 @@ internal fun moveToRlxCustomizations(
                 missing.joinToString(),
         )
     }
+
+    // The in-app update notice is switched on the RLX about page, where it tells about RLX releases.
+    sources.firstNotNullOfOrNull { takeSetting(it, UPDATE_NOTICE_KEY) }
 
     // Settings added to the screen directly.
     val own = target.preferences.toList()
@@ -102,7 +110,7 @@ private fun BasePreference.isSetting(id: String) = key == id || (key == null && 
 
 /** Removes the setting [id] from [screen] (also from a category of it) and returns it, or null if not found. */
 internal fun takeSetting(screen: BasePreferenceScreen.Screen, id: String): BasePreference? =
-    take(screen.preferences, id) ?: screen.categories.firstNotNullOfOrNull { take(it.preferences, id) }
+    preferenceSetsOf(screen).firstNotNullOfOrNull { take(it, id) }
 
 private fun take(preferences: MutableSet<BasePreference>, id: String): BasePreference? {
     val list = preferences.toList()

@@ -30,6 +30,8 @@ import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.patches.PatchesUpdateNoticePatch;
+import app.morphe.extension.shared.settings.SharedSettings;
 import app.rlx.extension.shared.RlxInfo;
 
 /**
@@ -50,16 +52,19 @@ public final class RlxAboutPage {
     private static final int CONNECTION_TIMEOUT_MILLIS = 5000;
 
     private static final String YTINDIR_URL = "https://github.com/Ramik4/ytindir";
+    // The one link to Morphe on the page (GPLv3 section 7b attribution).
     private static final String MORPHE_PATCHES_URL = "https://github.com/MorpheApp/morphe-patches";
-    private static final String MORPHE_WEBSITE_URL = "https://morphe.software";
-    // Dummy url. Tapping the version shows the release notes rather than a page.
+    // Dummy urls. Tapping the version shows the release notes, tapping the notice switches it, rather than a page.
     private static final String NOTES_LINK_PLACEHOLDER_URL = "https://rlx.patches/release-notes/";
+    private static final String UPDATE_NOTICE_PLACEHOLDER_URL = "https://rlx.patches/update-notice/";
+    private static final String UPDATE_NOTICE_STATE_ID = "rlx-update-notice-state";
 
     /**
-     * Name, role (string key, or the text itself if it is not a key) and page of each credit.
+     * Name, role (string key, or the text itself if it is not a key) and page of each credit (null: no link).
      */
     private static final String[][] CREDITS = {
-            {"Morphe", "Morphe Patches", "https://github.com/MorpheApp"},
+            // Linked once, in the links above.
+            {"Morphe", "Morphe Patches", null},
             {"ReVanced, ReVanced Extended", "rlx_about_credit_revanced", "https://github.com/ReVanced"},
             {"MicroG RE", "rlx_about_credit_microg", "https://github.com/MorpheApp/MicroG-RE"},
             {"inotia00", "rlx_about_credit_inotia00", "https://github.com/inotia00"},
@@ -105,6 +110,23 @@ public final class RlxAboutPage {
                 }
             });
         });
+    }
+
+    /**
+     * @return The latest RLX release, such as "2.6.0", or null if it is not known. Looked up once per app start;
+     * call on a background thread.
+     */
+    @Nullable
+    public static String fetchLatestRelease() {
+        fetchLatestVersion();
+        return latestVersion;
+    }
+
+    /**
+     * @return If the [latest] release is newer than the installed RLX Patches.
+     */
+    public static boolean isNewerThanInstalled(String latest) {
+        return compareVersions(latest, releaseOf(RlxInfo.rlxVersion())) > 0;
     }
 
     private static void fetchLatestVersion() {
@@ -223,6 +245,14 @@ public final class RlxAboutPage {
                 .append(nonBreaking(str("rlx_about_component",
                         AboutDialogStyle.isolateLtr(RlxInfo.morpheBaseVersion()))))
                 .append("</div>");
+        // The app the patches are applied to, and its version.
+        final String appVersion = Utils.getAppVersionName();
+        if (appVersion != null && !appVersion.isEmpty()) {
+            html.append("<div class=\"version-hint\" style=\"margin-top:2px\">")
+                    .append(nonBreaking(str("rlx_about_app_version", RlxInfo.appName(),
+                            AboutDialogStyle.isolateLtr(appVersion))))
+                    .append("</div>");
+        }
 
         if (latest != null) {
             final int comparison = compareVersions(latest, release);
@@ -250,11 +280,18 @@ public final class RlxAboutPage {
                 .append(str("rlx_about_links")).append("</div><div class=\"tiles\">");
         appendTile(html, RlxInfo.REPOSITORY_URL, "RLX Patches", AboutDialogStyle.linkIcon(RlxInfo.REPOSITORY_URL), false);
         appendTile(html, YTINDIR_URL, "YTindir", AboutDialogStyle.linkIcon(YTINDIR_URL), false);
-        appendTile(html, MORPHE_PATCHES_URL, "Morphe Patches", AboutDialogStyle.linkIcon(MORPHE_PATCHES_URL), false);
-        appendTile(html, MORPHE_WEBSITE_URL, "Morphe", AboutDialogStyle.linkIcon(MORPHE_WEBSITE_URL), false);
-        appendTile(html, MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL, str("rlx_about_morphe_contributors"),
-                AboutDialogStyle.linkIcon(MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL), true);
+        appendTile(html, MORPHE_PATCHES_URL, "Morphe Patches", AboutDialogStyle.linkIcon(MORPHE_PATCHES_URL), true);
         html.append("</div></div>");
+
+        // Updates: the in-app notice of a new RLX release (Morphe's setting, which RLX shows here).
+        html.append("<div class=\"section\">")
+                .append(AboutDialogStyle.sectionTitle(str("rlx_about_updates")))
+                .append("<div class=\"settings-group\"><a href=\"").append(UPDATE_NOTICE_PLACEHOLDER_URL)
+                .append("\" class=\"settings-item\"><div class=\"item-text\"><div class=\"item-title\">")
+                .append(AboutDialogStyle.escapeHtml(str("rlx_update_notice_title")))
+                .append("</div><div class=\"item-subtitle\" id=\"").append(UPDATE_NOTICE_STATE_ID).append("\">")
+                .append(AboutDialogStyle.escapeHtml(updateNoticeSummary()))
+                .append("</div></div></a></div></div>");
 
         // Credits.
         html.append("<div class=\"section\">")
@@ -262,11 +299,14 @@ public final class RlxAboutPage {
                 .append("<div class=\"settings-group\">");
         for (String[] credit : CREDITS) {
             final String role = credit[1].startsWith("rlx_") ? str(credit[1]) : credit[1];
-            html.append("<a href=\"").append(AboutDialogStyle.escapeHtml(credit[2])).append("\" class=\"settings-item\">")
+            final boolean linked = credit[2] != null;
+            html.append(linked ? "<a href=\"" + AboutDialogStyle.escapeHtml(credit[2]) + "\" class=\"settings-item\">"
+                            : "<div class=\"settings-item\">")
                     .append("<div class=\"item-text\"><div class=\"item-title\">")
                     .append(AboutDialogStyle.escapeHtml(credit[0]))
                     .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(role))
-                    .append("</div></div>").append(AboutDialogStyle.chevron()).append("</a>");
+                    .append("</div></div>");
+            html.append(linked ? AboutDialogStyle.chevron() + "</a>" : "</div>");
         }
         html.append("</div></div>");
 
@@ -278,6 +318,21 @@ public final class RlxAboutPage {
         html.append(AboutDialogStyle.pageEnd(str("morphe_settings_about_close"), null))
                 .append(AboutDialogStyle.DOCUMENT_END);
         return html.toString();
+    }
+
+    /**
+     * @return "On" or "Off" for the in-app notice of a new RLX release.
+     */
+    private static String updateNoticeSummary() {
+        return str(SharedSettings.PATCHES_UPDATE_NOTICE.get() == PatchesUpdateNoticePatch.UpdateNoticeType.OFF
+                ? "rlx_update_notice_off" : "rlx_update_notice_on");
+    }
+
+    private static void toggleUpdateNotice() {
+        SharedSettings.PATCHES_UPDATE_NOTICE.save(
+                SharedSettings.PATCHES_UPDATE_NOTICE.get() == PatchesUpdateNoticePatch.UpdateNoticeType.OFF
+                        ? PatchesUpdateNoticePatch.UpdateNoticeType.STABLE
+                        : PatchesUpdateNoticePatch.UpdateNoticeType.OFF);
     }
 
     /**
@@ -378,6 +433,12 @@ public final class RlxAboutPage {
             return new AboutLinksWebClient(getContext(), dialog) {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    if (UPDATE_NOTICE_PLACEHOLDER_URL.equals(request.getUrl().toString())) {
+                        toggleUpdateNotice();
+                        view.evaluateJavascript("document.getElementById('" + UPDATE_NOTICE_STATE_ID
+                                + "').textContent=" + JSONObject.quote(updateNoticeSummary()), null);
+                        return true;
+                    }
                     if (NOTES_LINK_PLACEHOLDER_URL.equals(request.getUrl().toString())) {
                         try {
                             new AboutWebViewDialog(dialog.getContext(), createNotesHtml(dialog.getContext()), false).show();

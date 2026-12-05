@@ -9,6 +9,7 @@ package app.rlx.patches.shared
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -24,8 +25,8 @@ import app.morphe.patches.all.misc.resources.addAppResources
 import app.morphe.patches.all.misc.resources.addResourcesPatch
 import app.morphe.patches.shared.misc.settings.preference.BasePreferenceScreen
 import app.morphe.patches.shared.misc.settings.preference.NonInteractivePreference
-import app.morphe.util.ResourceGroup
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.ResourceGroup
 import app.morphe.util.copyResources
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -59,6 +60,9 @@ private const val MORPHE_BRANDING_CLASS = "Lapp/morphe/extension/shared/patches/
 private const val MORPHE_ABOUT_PREFERENCE_CLASS =
     "Lapp/morphe/extension/shared/settings/preference/about/MorpheAboutPreference;"
 
+private const val MORPHE_UPDATE_NOTICE_CLASS = "Lapp/morphe/extension/shared/patches/PatchesUpdateNoticePatch;"
+private const val UPDATE_NOTICE_CLASS = "Lapp/rlx/extension/shared/RlxUpdateNotice;"
+
 internal const val RLX_PREFERENCE_PACKAGE = "app.rlx.extension.shared.settings.preference"
 
 /**
@@ -91,14 +95,11 @@ internal fun rlxCorePatch(
     execute {
         addAppResources("rlx")
 
+        // The icons of the RLX screens are in settings/drawable, where Morphe copies the icons of the screens
+        // declared before its settings resources are written from. Downloads is declared later (YouTube).
         copyResources(
-            "rlx",
-            ResourceGroup(
-                "drawable",
-                *listOf("customizations", "downloads", "swipe_seekbar", "community").flatMap {
-                    listOf("rlx_settings_screen_$it.xml", "rlx_settings_screen_${it}_bold.xml")
-                }.toTypedArray(),
-            ),
+            "settings",
+            ResourceGroup("drawable", "rlx_settings_screen_downloads.xml", "rlx_settings_screen_downloads_bold.xml"),
         )
 
         // Videos exported from the downloads of the app go to Download/YouTube (YouTube Music: Download/YouTube
@@ -189,6 +190,19 @@ internal fun rlxCorePatch(
                         )
                     }
             }
+
+        // The in-app notice of a new release tells about RLX releases, with Morphe's setting, which is on the RLX
+        // about page (RlxUpdateNotice). Morphe's check of its own releases is not run.
+        mutableClassDefByOrNull(MORPHE_UPDATE_NOTICE_CLASS)?.methods
+            ?.firstOrNull { it.name == "showNoticeIfNeeded" }
+            ?.addInstructions(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $UPDATE_NOTICE_CLASS->showNoticeIfNeeded(Landroid/app/Activity;)V
+                    return-void
+                """,
+            )
+            ?: rlxLogger.warning("RLX: showNoticeIfNeeded not found, the update notice tells about Morphe releases")
 
         // The last setting of RLX Customizations (RlxCustomizations.kt).
         customizationsScreen.addPreferences(

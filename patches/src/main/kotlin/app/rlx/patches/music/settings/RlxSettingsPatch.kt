@@ -12,15 +12,18 @@ import app.morphe.patches.music.misc.settings.PreferenceScreen
 import app.morphe.patches.music.shared.MusicActivityOnCreateFingerprint
 import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import app.rlx.patches.shared.moveToRlxCustomizations
+import app.rlx.patches.shared.RLX_APP_GROUP_KEY
+import app.rlx.patches.shared.putIntoGroup
 import app.rlx.patches.shared.rlxCorePatch
+import app.rlx.patches.shared.showGroupFirst
 
 /**
  * The "RLX Customizations" screen of the YouTube Music settings. RLX patches add their settings here, and the Morphe
  * branding, theme and settings options are moved here (RlxCustomizations.kt).
  */
 val RLX_CUSTOMIZATIONS_SCREEN = PreferenceScreen.Screen(
-    // The settings root is sorted by key: right below "About", above the Morphe screens.
-    key = "morphe_settings_music_screen_00_rlx_customizations",
+    // The first screen of the "App" section, which is shown first.
+    key = "morphe_rlx_customizations_screen",
     titleKey = "rlx_customizations_screen_title",
     summaryKey = null,
     icon = "@drawable/rlx_settings_screen_customizations",
@@ -43,7 +46,11 @@ val rlxSettingsPatch = rlxCorePatch(
  * Moves the Morphe settings of RLX Customizations there. Called by the Morphe settings patch of YouTube Music right
  * before the settings are written (RLX hook), see rlx/README.md.
  */
-fun moveRlxCustomizations() = moveToRlxCustomizations(
-    sources = listOf(PreferenceScreen.GENERAL, PreferenceScreen.MISC),
-    target = RLX_CUSTOMIZATIONS_SCREEN,
-)
+fun moveRlxCustomizations() {
+    PreferenceScreen.showGroupFirst(RLX_APP_GROUP_KEY)
+    PreferenceScreen.putIntoGroup(RLX_CUSTOMIZATIONS_SCREEN, RLX_APP_GROUP_KEY, first = true)
+    moveToRlxCustomizations(
+        settings = PreferenceScreen,
+        target = RLX_CUSTOMIZATIONS_SCREEN,
+    )
+}

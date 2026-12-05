@@ -43,9 +43,12 @@ class DefaultsTest(unittest.TestCase):
         self.assertEqual(youtube["theme_color_dark"], "custom")
         self.assertEqual(youtube["theme_color_dark_custom"], "#0F0F0F")
 
-    def test_patches_update_notice_off(self):
+    def test_patches_update_notice(self):
+        # The notice tells about RLX releases (RlxUpdateNotice), so it is on; earlier RLX builds had it off, when it
+        # told about Morphe releases.
         for app in APPS:
-            self.assertEqual(self.defaults[app].get("patches_update_notice"), "off", app)
+            self.assertEqual(self.defaults[app].get("patches_update_notice"), "stable", app)
+            self.assertIn("off", self.defaults["replaced"][app].get("patches_update_notice", []), app)
 
 
 if __name__ == "__main__":

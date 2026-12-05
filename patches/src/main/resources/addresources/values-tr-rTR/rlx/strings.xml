@@ -2,15 +2,16 @@
 <resources>
     <string name="rlx_customizations_screen_title">RLX Özelleştirmeler</string>
     <string name="rlx_downloads_screen_title">İndirmeler</string>
-    <string name="rlx_swipe_seekbar_screen_title">Kaydırma ve Sardırma</string>
-    <string name="rlx_swipe_seekbar_screen_summary">Kaydırma denetimleri, sardırma çubuğu</string>
-    <string name="rlx_community_screen_title">Topluluk hizmetleri</string>
     <string name="rlx_vot_screen_title">Video seslendirme çevirisi</string>
     <string name="rlx_vot_morphe_title">Altyazı seslendirme (Morphe)</string>
     <string name="rlx_about_component">Morphe Patches %s tabanlı</string>
     <string name="rlx_about_test_build">Test derlemesi</string>
     <string name="rlx_about_links">Bağlantılar</string>
-    <string name="rlx_about_morphe_contributors">Morphe katkıda bulunanları</string>
+    <string name="rlx_about_updates">Güncellemeler</string>
+    <string name="rlx_update_notice_title">Yeni RLX sürümlerini bildir</string>
+    <string name="rlx_update_notice_on">Açık: uygulama açılırken gösterilir</string>
+    <string name="rlx_update_notice_off">Kapalı</string>
+    <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (yüklü: %2$s)</string>
     <string name="rlx_about_credits">Teşekkürler</string>
     <string name="rlx_about_credit_revanced">Morphe Patches\'in temel aldığı önceki çalışma</string>
     <string name="rlx_about_credit_microg">Google hizmetleri</string>
