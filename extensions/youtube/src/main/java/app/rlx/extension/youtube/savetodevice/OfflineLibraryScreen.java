@@ -588,6 +588,8 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
         private final TextView status = text(13, secondary, 1);
         private final ProgressBar progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
         private String taskKey;
+        private boolean taskPaused;
+        private final ImageButton pause = new ImageButton(activity);
 
         TaskRow() {
             super(activity);
@@ -604,6 +606,13 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
             texts.addView(status);
             addView(texts, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+            // Pause and resume (lavinhoque33), only while the task downloads.
+            pause.setBackgroundColor(Color.TRANSPARENT);
+            pause.setOnClickListener(v -> {
+                if (taskKey != null) OfflineDownloader.setPaused(taskKey, !taskPaused);
+            });
+            addView(pause, new LayoutParams(Dim.dp(48), Dim.dp(48)));
+
             ImageButton cancel = new ImageButton(activity);
             cancel.setImageDrawable(OfflineUi.icon(activity, "close", foreground));
             cancel.setBackgroundColor(Color.TRANSPARENT);
@@ -616,12 +625,18 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
 
         void bind(OfflineDownloader.Task task) {
             taskKey = task.key;
+            taskPaused = task.paused;
+            pause.setVisibility(task.canPause() ? VISIBLE : GONE);
+            pause.setImageDrawable(OfflineUi.icon(activity, taskPaused ? "play" : "pause", foreground));
+            pause.setContentDescription(str(taskPaused ? "morphe_offline_resume" : "morphe_offline_pause"));
             title.setText(task.title);
             final int percent = task.getPercent();
+            final String transfer = task.transferStatus();
             final boolean determinate = task.getState() == OfflineDownloader.State.DOWNLOADING && percent >= 0;
             progress.setIndeterminate(!determinate);
             if (determinate) progress.setProgress(percent);
-            String state = switch (task.getState()) {
+            String state = transfer != null ? (percent < 0 ? transfer : percent + "% · " + transfer)
+                    : switch (task.getState()) {
                 case QUEUED -> str("morphe_offline_download_queued");
                 case MERGING -> str("morphe_offline_download_merging");
                 case SAVING -> str("morphe_offline_download_saving");
