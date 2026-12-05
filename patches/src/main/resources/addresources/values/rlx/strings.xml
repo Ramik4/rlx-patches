@@ -141,6 +141,7 @@
     <string name="morphe_offline_download_preparing">Preparing download…</string>
     <string name="morphe_offline_download_queued">Queued</string>
     <string name="morphe_offline_download_starting">Starting…</string>
+    <string name="morphe_offline_no_connection_playing_saved">No connection: playing the saved video</string>
     <string name="morphe_offline_resume">Resume</string>
     <string name="morphe_offline_download_paused">Paused</string>
     <string name="morphe_offline_download_waiting_network">Waiting for connection</string>

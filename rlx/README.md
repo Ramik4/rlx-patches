@@ -304,6 +304,20 @@ lavinhoque33. Maintained here as RLX code.
 - The player response is read with `save_to_device.proto` (only the fields that are used).
 - Settings keys are unchanged (`morphe_save_to_device`, `morphe_offline_*`), so the settings of
   YT Morphe carry over. They are on *Downloads → Save to device*.
+- From the later releases of lavinhoque33 (revanced-patches 1.50.0 to 1.55.0), written for RLX:
+  - Pause and resume a download (library and notification). A paused download keeps its bytes, every range goes
+    on from where it stopped. A lost connection does not fail the download: it waits for the connection (2 s, then
+    up to 30 s between tries) and shows *Waiting for connection*.
+  - *Audio language* row in the quality picker of a video with several audio tracks (`audioTrack` of a format in
+    `save_to_device.proto`); the qualities, sizes and audio follow the picked language.
+  - *Download options → File names → Include video ID in file names* (`morphe_offline_file_name_video_id`, on):
+    off names the files just *Title*; a taken name gets a number, nothing is overwritten.
+  - Offline player: a vertical swipe on the left or right side does what Morphe's swipe zone of that side does
+    (brightness, volume or speed), in portrait and landscape; in the middle it enters (up) or leaves (down)
+    fullscreen (`OfflineSwipeControls`).
+  - *Open on YouTube* without a connection plays the saved file in the built-in player.
+  - Not taken: the fix for long seeks in videos over 2 GiB, which is for lavinhoque33's playback in YouTube's watch
+    player; RLX plays in its own player, which seeks in 64-bit milliseconds.
 
 
 ### Quick download menu

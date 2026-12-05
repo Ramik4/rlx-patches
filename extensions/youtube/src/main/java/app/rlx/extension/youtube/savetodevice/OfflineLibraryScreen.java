@@ -462,6 +462,12 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
     }
 
     private void openOnYouTube(OfflineVideo video) {
+        // Without a connection the watch page cannot load: the saved file plays in the built-in player (lavinhoque33).
+        if (!Utils.isNetworkConnected()) {
+            Utils.showToastShort(str("morphe_offline_no_connection_playing_saved"));
+            OfflineScreens.openPlayer(activity, video.key());
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_VIEW,
                 Uri.parse("https://www.youtube.com/watch?v=" + video.videoId))
                 .setPackage(activity.getPackageName());

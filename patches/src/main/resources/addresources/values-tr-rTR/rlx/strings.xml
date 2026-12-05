@@ -125,6 +125,7 @@
     <string name="morphe_offline_download_preparing">İndirme hazırlanıyor…</string>
     <string name="morphe_offline_download_queued">Sırada</string>
     <string name="morphe_offline_download_starting">Başlatılıyor…</string>
+    <string name="morphe_offline_no_connection_playing_saved">Bağlantı yok: kayıtlı video oynatılıyor</string>
     <string name="morphe_offline_resume">Sürdür</string>
     <string name="morphe_offline_download_paused">Duraklatıldı</string>
     <string name="morphe_offline_download_waiting_network">Bağlantı bekleniyor</string>

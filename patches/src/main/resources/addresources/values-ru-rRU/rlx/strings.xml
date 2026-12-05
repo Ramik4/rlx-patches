@@ -129,6 +129,7 @@
     <string name="morphe_offline_download_preparing">Подготовка загрузки…</string>
     <string name="morphe_offline_download_queued">В очереди</string>
     <string name="morphe_offline_download_starting">Запуск…</string>
+    <string name="morphe_offline_no_connection_playing_saved">Нет подключения: воспроизводится сохранённое видео</string>
     <string name="morphe_offline_resume">Продолжить</string>
     <string name="morphe_offline_download_paused">Приостановлено</string>
     <string name="morphe_offline_download_waiting_network">Ожидание подключения</string>
