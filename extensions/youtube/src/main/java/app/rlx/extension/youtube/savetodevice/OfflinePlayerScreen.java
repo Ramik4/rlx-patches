@@ -296,8 +296,21 @@ final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.
                 return true;
             }
         });
+        // Swipes for brightness, volume or speed and for fullscreen (lavinhoque33), taps for the player.
+        OfflineSwipeControls swipes = new OfflineSwipeControls(activity, root, this::isLandscape,
+                this::toggleFullscreen, this::showSeekHint);
         // The overlay sits on top, so it receives the touches that miss its buttons.
-        overlay.setOnTouchListener((v, event) -> gestures.onTouchEvent(event));
+        overlay.setOnTouchListener((v, event) -> {
+            if (swipes.onTouch(event)) {
+                // A swipe is no tap: the tap detector forgets the touch.
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                gestures.onTouchEvent(cancel);
+                cancel.recycle();
+                return true;
+            }
+            return gestures.onTouchEvent(event);
+        });
 
         activity.setContentView(root);
         applyFullscreen(isLandscape());
