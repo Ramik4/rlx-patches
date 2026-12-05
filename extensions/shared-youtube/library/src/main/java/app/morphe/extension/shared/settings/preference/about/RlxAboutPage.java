@@ -52,7 +52,6 @@ public final class RlxAboutPage {
     private static final int CONNECTION_TIMEOUT_MILLIS = 5000;
 
     private static final String YTINDIR_URL = "https://github.com/Ramik4/ytindir";
-    // The one link to Morphe on the page (GPLv3 section 7b attribution).
     private static final String MORPHE_PATCHES_URL = "https://github.com/MorpheApp/morphe-patches";
     // Dummy urls. Tapping the version shows the release notes, tapping the notice switches it, rather than a page.
     private static final String NOTES_LINK_PLACEHOLDER_URL = "https://rlx.patches/release-notes/";
@@ -63,8 +62,8 @@ public final class RlxAboutPage {
      * Name, role (string key, or the text itself if it is not a key) and page of each credit (null: no link).
      */
     private static final String[][] CREDITS = {
-            // Linked once, in the links above.
-            {"Morphe", "Morphe Patches", null},
+            // The one link to Morphe on the page (GPLv3 section 7b attribution).
+            {"Morphe", "Morphe Patches", MORPHE_PATCHES_URL},
             {"ReVanced, ReVanced Extended", "rlx_about_credit_revanced", "https://github.com/ReVanced"},
             {"MicroG RE", "rlx_about_credit_microg", "https://github.com/MorpheApp/MicroG-RE"},
             {"inotia00", "rlx_about_credit_inotia00", "https://github.com/inotia00"},
@@ -215,12 +214,19 @@ public final class RlxAboutPage {
                 .append("</a>");
     }
 
+    /**
+     * Turns off the local forms of the font (OpenType locl): the Turkish forms of some system fonts draw every
+     * "i" of the page as a dotless "ı" in a WebView.
+     */
+    private static final String NO_LOCAL_FORMS = "<style>*{font-feature-settings:\"locl\" 0}</style>";
+
     private static String createHtml(Context context) {
         final String version = RlxInfo.rlxVersion();
         final String release = releaseOf(version);
         final boolean testBuild = !release.equals(version);
 
         StringBuilder html = new StringBuilder(AboutDialogStyle.documentStart(context))
+                .append(NO_LOCAL_FORMS)
                 .append(AboutDialogStyle.pageStart(true));
 
         // Icon and name of RLX Patches (the icon of the source in Morphe Manager).
@@ -277,7 +283,7 @@ public final class RlxAboutPage {
                         .append("</div></div><a href=\"").append(MorpheAboutPreference.MANAGER_LINK_PLACEHOLDER_URL)
                         // The card opens the notes; the button only opens Morphe Manager.
                         .append("\" onclick=\"event.stopPropagation()\" class=\"update-button\">")
-                        .append(str("morphe_patches_update_notice_dialog_update"))
+                        .append(str("morphe_settings_update"))
                         .append("</a></div>");
             }
         }
@@ -288,7 +294,6 @@ public final class RlxAboutPage {
                 .append(str("rlx_about_links")).append("</div><div class=\"tiles\">");
         appendTile(html, RlxInfo.REPOSITORY_URL, "RLX Patches", AboutDialogStyle.linkIcon(RlxInfo.REPOSITORY_URL), false);
         appendTile(html, YTINDIR_URL, "YTindir", AboutDialogStyle.linkIcon(YTINDIR_URL), false);
-        appendTile(html, MORPHE_PATCHES_URL, "Morphe Patches", AboutDialogStyle.linkIcon(MORPHE_PATCHES_URL), true);
         html.append("</div></div>");
 
         // Updates: the in-app notice of a new RLX release (Morphe's setting, which RLX shows here).
@@ -325,7 +330,7 @@ public final class RlxAboutPage {
                 .append(AboutDialogStyle.escapeHtml(str("rlx_about_notice")))
                 .append("</div></div>");
 
-        html.append(AboutDialogStyle.pageEnd(str("morphe_settings_about_close"), null))
+        html.append(AboutDialogStyle.pageEnd(str("morphe_settings_close"), null))
                 .append(AboutDialogStyle.DOCUMENT_END);
         return html.toString();
     }
@@ -350,6 +355,7 @@ public final class RlxAboutPage {
      */
     private static String createNotesHtml(Context context) {
         StringBuilder html = new StringBuilder(AboutDialogStyle.documentStart(context))
+                .append(NO_LOCAL_FORMS)
                 .append(AboutDialogStyle.pageStart(false))
                 .append("<div class=\"dialog-header\"><div class=\"dialog-title\">RLX Patches ")
                 .append(nonBreaking(AboutDialogStyle.isolateLtr(String.valueOf(latestVersion))))
@@ -361,7 +367,7 @@ public final class RlxAboutPage {
         html.append("</div><div class=\"section license-body\" style=\"padding-top:0;line-height:1.5\">")
                 .append(markdownToHtml(String.valueOf(latestNotes)))
                 .append("</div>")
-                .append(AboutDialogStyle.pageEnd(str("morphe_settings_about_close"), null))
+                .append(AboutDialogStyle.pageEnd(str("morphe_settings_close"), null))
                 .append(AboutDialogStyle.DOCUMENT_END);
         return html.toString();
     }

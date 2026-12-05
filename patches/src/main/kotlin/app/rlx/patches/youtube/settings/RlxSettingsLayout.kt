@@ -14,7 +14,7 @@ import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPrefere
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.rlx.patches.shared.RLX_APP_GROUP_KEY
 import app.rlx.patches.shared.RLX_CONTENT_GROUP_KEY
-import app.rlx.patches.shared.addAboutSection
+import app.rlx.patches.shared.putOrphanScreensIntoAppGroup
 import app.rlx.patches.shared.putIntoGroup
 import app.rlx.patches.shared.showGroupFirst
 import app.rlx.patches.shared.takeSetting
@@ -38,8 +38,8 @@ private const val VOICE_OVER_TRANSLATION_KEY = "morphe_vot_screen_rlx"
 
 /**
  * The RLX layout of the settings root (YouTube), on top of Morphe's sections: the *App* section first, with
- * RLX Customizations as its first screen, Downloads at the end of *Content*, and the *About* section at the end
- * (RlxSettingsGroups.kt). Called with the RLX Customizations
+ * RLX Customizations as its first screen and screens in no section (such as *Updates* of YT Morphe) at its end,
+ * and Downloads at the end of *Content* (RlxSettingsGroups.kt). Called with the RLX Customizations
  * right before the settings are written. Keys and settings do not change: a Morphe screen is moved as it is, so it is
  * still found by its key (search, links into the settings).
  */
@@ -47,7 +47,7 @@ internal fun applyRlxSettingsLayout() {
     PreferenceScreen.showGroupFirst(RLX_APP_GROUP_KEY)
     PreferenceScreen.putIntoGroup(RLX_CUSTOMIZATIONS_SCREEN, RLX_APP_GROUP_KEY, first = true)
     PreferenceScreen.putIntoGroup(RLX_DOWNLOADS_SCREEN, RLX_CONTENT_GROUP_KEY, first = false)
-    PreferenceScreen.addAboutSection()
+    PreferenceScreen.putOrphanScreensIntoAppGroup()
     groupDownloads()
     groupVoiceOverTranslation()
 }

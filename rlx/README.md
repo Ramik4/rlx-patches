@@ -135,9 +135,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   1. *App* (*Uygulama*) is the first section, and *RLX Customizations* its first screen (YouTube and YouTube Music).
   2. *Downloads* (*İndirmeler*, YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen
      (from *General*), *Download post images* (from *Feed*), then *Save to device*.
-  3. *About* (*Hakkında*), the last section, when a screen is in no section (such as *Updates* of the YT Morphe
-     builds): those screens, then Morphe's *About* entry (from *Miscellaneous*; with the search bar on, Morphe
-     shows *About* in the toolbar instead). Without such screens, Morphe's layout is kept.
+  3. Screens in no section (such as *Updates* of the YT Morphe builds, which Morphe would show above all sections)
+     go to the end of *App*, after *Privacy & links*.
   4. *Video → Audio → Voice over translation* (*Video seslendirme çevirisi*, YouTube): *Voice over translation
      (Yandex)* and Morphe's translation of the captions, titled *Captions read aloud (Morphe)*.
 
@@ -170,9 +169,10 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   icon (`patches-bundle.png`, bundled as `app/rlx/icon.png` and written into `RlxInfo.iconBase64()`
   while patching) and name, the version and the Morphe base version (with a *Test build* badge for test
   builds), the patched app and its version (*YouTube 21.47.483*), whether a newer RLX release is out (GitHub API,
-  once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir and Morphe Patches,
-  the only link to Morphe on the page), *Updates* with the switch of the in-app update notice, the credits and the
-  license notice. A tap on the version shows the notes of the latest release (its
+  once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir), *Updates* with the
+  switch of the in-app update notice, the credits (Morphe links to Morphe Patches, the only link to Morphe on the
+  page) and the license notice. The local forms of the font are off (`locl`): the Turkish forms of some system fonts
+  draw every "i" as "ı" in a WebView. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in
