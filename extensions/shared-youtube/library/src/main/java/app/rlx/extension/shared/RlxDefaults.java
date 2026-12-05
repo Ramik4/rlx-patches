@@ -10,6 +10,7 @@ package app.rlx.extension.shared;
 import static app.morphe.extension.shared.StringRef.str;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Base64;
@@ -339,19 +340,13 @@ public final class RlxDefaults {
     public static void showRestartDialog(@Nullable Activity activity, String message) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
 
-        var dialogPair = CustomDialog.create(
-                activity,
-                str("morphe_settings_restart_title"),   // Title.
-                message,                                 // Message.
-                null,                                    // No EditText.
-                str("morphe_settings_restart"),          // OK button text.
-                () -> Utils.restartApp(activity),        // OK button action.
-                null,                                    // No Cancel button.
-                null,                                    // No Neutral button text.
-                null,                                    // No Neutral button action.
-                true                                     // Dismiss dialog when onNeutralClick.
-        );
-        dialogPair.first.setCancelable(false);
-        Utils.showDialog(activity, dialogPair.first);
+        Dialog dialog = new CustomDialog.Builder(activity)
+                .setTitle(str("morphe_settings_restart_title"))
+                .setMessage(message)
+                .setOkButton(str("morphe_settings_restart"), () -> Utils.restartApp(activity))
+                .build()
+                .getDialog();
+        dialog.setCancelable(false);
+        Utils.showDialog(activity, dialog);
     }
 }

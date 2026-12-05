@@ -42,6 +42,13 @@ public final class RlxInfo {
     }
 
     /**
+     * @return The name of the patched app, "YouTube" or "YouTube Music".
+     */
+    public static String appName() {
+        return "music".equals(RlxDefaults.appId()) ? "YouTube Music" : "YouTube";
+    }
+
+    /**
      * @return "RLX Patches 2.3.7" (the Morphe Patches base version is in the RLX about dialog).
      */
     public static String aboutSummary() {

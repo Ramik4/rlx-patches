@@ -18,7 +18,7 @@ RLX Patches is one patch bundle for **YouTube** and **YouTube Music**. It contai
 patch of [Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
 
 - **Voice over translation (Yandex)**, built in: a player button that plays a Yandex voice-over
-  translation of the video (YouTube). Settings are in *Video → Voice over translation*, next to
+  translation of the video (YouTube). Settings are in *Video → Audio → Voice over translation*, next to
   Morphe's own voice over translation of the captions.
 - **Save to device**: a downloader for videos, audio, thumbnails and subtitles, with a quality
   picker, a library of the saved videos and an offline player with SponsorBlock (YouTube, off by
@@ -29,17 +29,17 @@ patch of [Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
   options* opens YTindir's download window with all its settings.
 - **RLX branding**: RLX app icons (red, green, layered), header logos, startup animation and app
   names, next to the original YT ones.
-- **RLX settings**: the settings in fewer, clearer sections (YouTube): *RLX Customizations* (app
-  name, icon, logo, font, theme colors, settings name, language, import/export), *General*, *Feed*,
-  *Video*, *Player*, *Swipe and seekbar*, *Shorts*, *Downloads*, *Ads*, *Community services*
-  (Return YouTube Dislike, SponsorBlock, DeArrow) and *Miscellaneous*. Every Morphe setting is
-  still there, with the same keys, so exported settings work in both.
+- **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* (app name, icon,
+  logo, font, theme colors, settings name, language, import/export) as its first screen, and all
+  download settings in *Downloads* (YouTube). Every Morphe setting is still there, with the same
+  keys, so exported settings work in both.
 - **RLX default settings**, applied once, which you can change; your settings are kept on updates.
   *Restore RLX default settings* sets all settings back to them (channel whitelists, Spoof video
   streams and the PoToken provider are kept).
 - **Theme colors**: dark `#0F0F0F` and light `#F0F0F0` by default (YouTube Music: dark `#0F0F0F`),
   from the startup screen on; any other color, pure black too, can be selected in the app.
-- **About page** with the RLX and Morphe versions, update check, release notes, links and credits.
+- **About page** with the RLX, Morphe and app versions, update check and in-app update notice of
+  new RLX releases, release notes, links and credits.
 - No notice on the first start of an app version newer than the recommended one.
 
 RLX is an independent project. It is not affiliated with, or endorsed by, Morphe, Google or

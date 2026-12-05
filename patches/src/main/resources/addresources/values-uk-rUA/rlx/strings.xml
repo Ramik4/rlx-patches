@@ -2,9 +2,6 @@
 <resources>
     <string name="rlx_customizations_screen_title">Персоналізація RLX</string>
     <string name="rlx_downloads_screen_title">Завантаження</string>
-    <string name="rlx_swipe_seekbar_screen_title">Жести та смуга відтворення</string>
-    <string name="rlx_swipe_seekbar_screen_summary">Керування жестами, смуга відтворення</string>
-    <string name="rlx_community_screen_title">Сервіси спільноти</string>
     <string name="rlx_vot_screen_title">Закадровий переклад відео</string>
     <string name="rlx_vot_morphe_title">Озвучування субтитрів (Morphe)</string>
 
@@ -77,7 +74,10 @@
     <string name="morphe_yandex_vot_progress_ring_thickness_summary">Товщина смуги навколо кнопки плеєра</string>
     <string name="morphe_yandex_vot_audio_preparing">Підготовка оригінальної аудіодоріжки…</string>
     <string name="morphe_yandex_vot_audio_uploading">Надсилання аудіо до Яндекса… %1$d/%2$d</string>
-    <string name="morphe_yandex_vot_request_error">Переклад зараз недоступний. Спробуйте пізніше</string>
+    <string name="morphe_yandex_vot_network_error">Не вдалося з’єднатися із сервісом перекладу Яндекса. Перевірте VPN або проксі</string>
+    <string name="morphe_yandex_vot_server_error">Яндекс відхилив запит на переклад цього відео</string>
+    <string name="morphe_yandex_vot_response_error">Яндекс повернув переклад без звукової доріжки</string>
+    <string name="morphe_yandex_vot_session_error">Не вдалося створити сесію перекладу Яндекса</string>
 
     <!-- Names in the branding settings (RlxBranding). -->
     <string name="rlx_branding_original_youtube">YouTube (оригінал)</string>
@@ -90,4 +90,9 @@
     <string name="rlx_branding_header_default_original">За замовчуванням (оригінал)</string>
     <string name="morphe_settings_name_entry_5">Налаштування RLX</string>
     <string name="morphe_settings_name_entry_6">Налаштування Morphe</string>
+    <string name="rlx_about_updates">Оновлення</string>
+    <string name="rlx_update_notice_title">Сповіщати про нові версії RLX</string>
+    <string name="rlx_update_notice_on">Увімк.: під час запуску застосунку</string>
+    <string name="rlx_update_notice_off">Вимк.</string>
+    <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (встановлено: %2$s)</string>
 </resources>

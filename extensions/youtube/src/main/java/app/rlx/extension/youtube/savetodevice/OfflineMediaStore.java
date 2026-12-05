@@ -188,6 +188,13 @@ final class OfflineMediaStore {
             throw new IOException("Could not create " + directory);
         }
         File destination = new File(directory, displayName);
+        // MediaStore numbers a name that is taken itself; a plain file is numbered here, so nothing is overwritten.
+        for (int number = 2; destination.exists(); number++) {
+            int dot = displayName.lastIndexOf('.');
+            String numbered = dot > 0 ? displayName.substring(0, dot) + " (" + number + ")" + displayName.substring(dot)
+                    : displayName + " (" + number + ")";
+            destination = new File(directory, numbered);
+        }
         File partial = new File(directory, displayName + "." + System.nanoTime() + ".part");
         ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(partial,
                 ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE

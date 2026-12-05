@@ -4,7 +4,8 @@
  * Licensed under the GNU General Public License v3.0.
  *
  * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
- * moved to app.rlx.extension.youtube.yandexvot and built into the RLX bundle.
+ * moved to app.rlx.extension.youtube.yandexvot and built into the RLX bundle; serverEstimateOrNone of
+ * Dual VoT 2.5.0-dualvot.8.5.4.
  */
 
 package app.rlx.extension.youtube.yandexvot;
@@ -21,6 +22,14 @@ public final class YandexVotTiming {
     static int pollDelaySeconds(int serverRemainingSeconds) {
         if (serverRemainingSeconds <= 0) return DEFAULT_POLL_DELAY_SECONDS;
         return Math.max(1, Math.min(serverRemainingSeconds, MAX_POLL_DELAY_SECONDS));
+    }
+
+    /**
+     * Returns only an ETA that Yandex actually supplied. A missing or zero value means that the
+     * service has accepted the work but not estimated it yet, so no countdown is made up.
+     */
+    static int serverEstimateOrNone(int serverRemainingSeconds) {
+        return serverRemainingSeconds > 0 ? serverRemainingSeconds : -1;
     }
 
     static int estimateOrDefault(int serverRemainingSeconds, int fallbackSeconds) {

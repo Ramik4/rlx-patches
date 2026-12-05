@@ -166,7 +166,6 @@ public class YandexVoiceOverTranslationPatch {
     private static volatile String lastEmptyAudioFallbackKey = "";
 
     private static final int AUDIO_REQUESTED_FALLBACK_WAIT_SECONDS = 10;
-    private static final int PENDING_FALLBACK_WAIT_SECONDS = 63;
 
     private static void setWaitingTimeSeconds(int seconds) {
         waitingTimeSeconds = seconds;
@@ -177,6 +176,25 @@ public class YandexVoiceOverTranslationPatch {
             audioUploadPart = -1;
             audioUploadTotalParts = -1;
         }
+    }
+
+    /**
+     * Ends a request that cannot give a translation and tells why (Dual VoT): [messageKey] is one of
+     * the network, server (Yandex rejected the request), response (no audio) or session errors.
+     */
+    private static void failTranslation(long generation, String messageKey) {
+        runOnUiIfCurrentGen(generation, () -> {
+            setWaitingTimeSeconds(-1);
+            translationStarting = false;
+            refreshOriginalAudioVolume();
+            showTranslationErrorToast(str(messageKey));
+        });
+    }
+
+    /** The error of a final status: Yandex rejected the request, or answered without a status. */
+    private static void failWithStatus(long generation, int status) {
+        failTranslation(generation, status == YandexVotApiClient.STATUS_FAILED
+                ? "morphe_yandex_vot_server_error" : "morphe_yandex_vot_response_error");
     }
 
     /** Stops local playback and invalidates every in-flight translation callback. */
@@ -573,12 +591,7 @@ public class YandexVoiceOverTranslationPatch {
                     youtubeUrl, durationSeconds, sourceLang, targetLang, videoTitle, useLiveVoices);
             if (result == null) {
                 // RLX: network or API failure: stop quietly with a short notice.
-                runOnUiIfCurrentGen(generation, () -> {
-                    setWaitingTimeSeconds(-1);
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_request_error"));
-                });
+                failTranslation(generation, "morphe_yandex_vot_network_error");
                 return;
             }
             Logger.printDebug(() -> "VOT response: status=" + result.status()
@@ -589,14 +602,9 @@ public class YandexVoiceOverTranslationPatch {
                 if (result.audioUrl() != null && !result.audioUrl().isEmpty()) {
                     playAudioWithProxyFallback(videoId, result.audioUrl(), generation);
                 } else {
-                    runOnUiIfCurrentGen(generation, () -> {
-                        setWaitingTimeSeconds(-1);
-                        translationStarting = false;
-                        refreshOriginalAudioVolume();
-                        showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                    });
+                    failTranslation(generation, "morphe_yandex_vot_response_error");
                 }
-            } else if (status == YandexVotApiClient.STATUS_FAILED) {
+            } else if (status == YandexVotApiClient.STATUS_FAILED || status == YandexVotProtobuf.STATUS_MISSING) {
                 if (useLiveVoices && YandexVotApiClient.isLivelyVoiceUnavailableError(result.message())) {
                     // Live voices unavailable for this language pair – fallback to standard voices.
                     Logger.printDebug(() -> "VOT live voices unavailable, retrying with standard voices");
@@ -607,12 +615,7 @@ public class YandexVoiceOverTranslationPatch {
                     });
                     return;
                 }
-                runOnUiIfCurrentGen(generation, () -> {
-                    setWaitingTimeSeconds(-1);
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failWithStatus(generation, status);
             } else if (status == YandexVotApiClient.STATUS_SESSION_REQUIRED) {
                 if (useLiveVoices) {
                     String oauthToken = YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.get();
@@ -636,12 +639,7 @@ public class YandexVoiceOverTranslationPatch {
                     return;
                 }
                 // Standard voices session failed — cannot proceed.
-                runOnUiIfCurrentGen(generation, () -> {
-                    setWaitingTimeSeconds(-1);
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failTranslation(generation, "morphe_yandex_vot_session_error");
             } else if (status == YandexVotApiClient.STATUS_AUDIO_REQUESTED) {
                 String translationId = result.translationId();
                 sendAudioRequestedAudio(
@@ -659,22 +657,24 @@ public class YandexVoiceOverTranslationPatch {
                         YandexVotTiming.pollDelaySeconds(result.remainingTime()),
                         useLiveVoices, generation, 0);
             } else {
-                int estimateSeconds = YandexVotTiming.estimateOrDefault(
-                        result.remainingTime(), PENDING_FALLBACK_WAIT_SECONDS);
-                beginWaitingEstimate(generation, estimateSeconds);
-                runOnUiIfCurrentGen(generation, () -> Utils.showToastLong(str(
-                        "morphe_yandex_vot_stream_waiting", formatRemainingTime(estimateSeconds))));
+                // Dual VoT: only an estimate Yandex gives is shown as a countdown; without one the
+                // button stays in its waiting state instead of counting down a made-up time.
+                int serverEstimate = YandexVotTiming.serverEstimateOrNone(result.remainingTime());
+                if (serverEstimate > 0) {
+                    beginWaitingEstimate(generation, serverEstimate);
+                    runOnUiIfCurrentGen(generation, () -> Utils.showToastLong(str(
+                            "morphe_yandex_vot_stream_waiting", formatRemainingTime(serverEstimate))));
+                } else {
+                    runOnUiIfCurrentGen(generation, () -> Utils.showToastLong(
+                            str("morphe_yandex_vot_stream_waiting_status")));
+                }
                 pollTranslation(videoId, videoTitle, youtubeUrl, durationSeconds, sourceLang, targetLang,
                         YandexVotTiming.pollDelaySeconds(result.remainingTime()),
                         useLiveVoices, generation, 0);
             }
         } catch (Exception e) {
             Logger.printException(() -> "requestTranslation failed", e);
-            runOnUiIfCurrentGen(generation, () -> {
-                translationStarting = false;
-                refreshOriginalAudioVolume();
-                showTranslationErrorToast(str("morphe_yandex_vot_request_error"));
-            });
+            failTranslation(generation, "morphe_yandex_vot_network_error");
         } finally {
             isTranslating.set(false);
         }
@@ -713,11 +713,7 @@ public class YandexVoiceOverTranslationPatch {
                     pollTranslation(videoId, videoTitle, url, duration, sourceLang, targetLang,
                             Math.min(pollDelaySeconds, 10), useLiveVoices, generation, retryCount + 1);
                 } else {
-                    runOnUiIfCurrentGen(generation, () -> {
-                        translationStarting = false;
-                        refreshOriginalAudioVolume();
-                        showTranslationErrorToast(str("morphe_yandex_vot_request_error"));
-                    });
+                    failTranslation(generation, "morphe_yandex_vot_network_error");
                 }
                 return;
             }
@@ -727,13 +723,9 @@ public class YandexVoiceOverTranslationPatch {
                     playAudioWithProxyFallback(videoId, result.audioUrl(), generation);
                     return;
                 }
-                runOnUiIfCurrentGen(generation, () -> {
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failTranslation(generation, "morphe_yandex_vot_response_error");
                 return;
-            } else if (status == YandexVotApiClient.STATUS_FAILED) {
+            } else if (status == YandexVotApiClient.STATUS_FAILED || status == YandexVotProtobuf.STATUS_MISSING) {
                 if (useLiveVoices && YandexVotApiClient.isLivelyVoiceUnavailableError(result.message())) {
                     Logger.printDebug(() -> "VOT live voices unavailable (poll), retrying with standard voices");
                     Utils.runOnBackgroundThread(() -> {
@@ -742,11 +734,7 @@ public class YandexVoiceOverTranslationPatch {
                     });
                     return;
                 }
-                runOnUiIfCurrentGen(generation, () -> {
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failWithStatus(generation, status);
                 return;
             } else if (status == YandexVotApiClient.STATUS_SESSION_REQUIRED) {
                 if (useLiveVoices) {
@@ -766,11 +754,7 @@ public class YandexVoiceOverTranslationPatch {
                     });
                     return;
                 }
-                runOnUiIfCurrentGen(generation, () -> {
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failTranslation(generation, "morphe_yandex_vot_session_error");
                 return;
             } else if (status == YandexVotApiClient.STATUS_AUDIO_REQUESTED) {
                 sendAudioRequestedAudio(
@@ -791,10 +775,10 @@ public class YandexVoiceOverTranslationPatch {
                         nextPollDelaySeconds, useLiveVoices, generation, 0);
                 return;
             } else {
-                int estimateSeconds = YandexVotTiming.estimateOrDefault(
-                        result.remainingTime(), PENDING_FALLBACK_WAIT_SECONDS);
+                // A poll without an estimate keeps a countdown that is already running.
+                int serverEstimate = YandexVotTiming.serverEstimateOrNone(result.remainingTime());
                 int nextPollDelaySeconds = YandexVotTiming.pollDelaySeconds(result.remainingTime());
-                updateWaitingEstimate(generation, estimateSeconds);
+                if (serverEstimate > 0) updateWaitingEstimate(generation, serverEstimate);
                 pollTranslation(videoId, videoTitle, url, duration, sourceLang, targetLang,
                         nextPollDelaySeconds, useLiveVoices, generation, 0);
                 return;
@@ -806,11 +790,7 @@ public class YandexVoiceOverTranslationPatch {
                 pollTranslation(videoId, videoTitle, url, duration, sourceLang, targetLang,
                         Math.min(pollDelaySeconds, 10), useLiveVoices, generation, retryCount + 1);
             } else {
-                runOnUiIfCurrentGen(generation, () -> {
-                    translationStarting = false;
-                    refreshOriginalAudioVolume();
-                    showTranslationErrorToast(str("morphe_yandex_vot_playback_error"));
-                });
+                failTranslation(generation, "morphe_yandex_vot_network_error");
             }
         }
     }

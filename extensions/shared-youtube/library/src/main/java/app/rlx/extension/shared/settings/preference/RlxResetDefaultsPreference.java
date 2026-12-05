@@ -49,18 +49,12 @@ public class RlxResetDefaultsPreference extends Preference {
     }
 
     private static void confirm(Context context) {
-        CustomDialog.create(
-                context,
-                str("rlx_reset_defaults_title"),          // Title.
-                str("rlx_reset_defaults_confirm"),        // Message.
-                null,                                     // No EditText.
-                null,                                     // OK button text (default).
-                () -> resetDefaults(context),             // OK button action.
-                () -> {},                                 // Cancel button action.
-                null,                                     // No Neutral button text.
-                null,                                     // No Neutral button action.
-                true                                      // Dismiss dialog when onNeutralClick.
-        ).first.show();
+        new CustomDialog.Builder(context)
+                .setTitle(str("rlx_reset_defaults_title"))
+                .setMessage(str("rlx_reset_defaults_confirm"))
+                .setOkButton(() -> resetDefaults(context))
+                .setCancelButton()
+                .show();
     }
 
     private static void resetDefaults(Context context) {

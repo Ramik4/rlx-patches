@@ -95,6 +95,10 @@ public final class SaveToDeviceSettings {
     public static final StringSetting SUBTITLE_FOLDER =
             new StringSetting("morphe_offline_subtitle_folder", "YouTube/Subtitles", parent(ENABLED));
 
+    /** File names like "Title [videoId]", or just "Title" (lavinhoque33). */
+    public static final BooleanSetting FILE_NAME_VIDEO_ID =
+            new BooleanSetting("morphe_offline_file_name_video_id", TRUE, parent(ENABLED));
+
     public static final BooleanSetting SAVE_THUMBNAIL =
             new BooleanSetting("morphe_offline_save_thumbnail", FALSE, parent(ENABLED));
 

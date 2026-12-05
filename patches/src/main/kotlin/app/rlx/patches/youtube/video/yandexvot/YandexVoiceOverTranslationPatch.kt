@@ -104,11 +104,13 @@ private fun getAudioTrackRegister(instruction: Instruction): Int? = when (instru
 }
 
 /**
- * Method of the player that sets the volume of its AudioTrack.
+ * Methods of the player that set the volume of its AudioTrack (the audio sink and the audio output of newer
+ * versions), not those of the extensions.
  */
 internal object AudioTrackSetVolumeMethodFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(),
+    custom = { _, classDef -> !classDef.type.startsWith("Lapp/") },
     filters = listOf(
         methodCall(
             definingClass = AUDIO_TRACK_CLASS,
@@ -216,8 +218,8 @@ val yandexVoiceOverTranslationPatch = patch(
         )
 
         // Lowers the original audio while the translation plays:
-        // every AudioTrack.setVolume of the player goes through the extension.
-        AudioTrackSetVolumeMethodFingerprint.method.apply {
+        // every AudioTrack.setVolume of the player goes through the extension. Newer versions set it in two places.
+        AudioTrackSetVolumeMethodFingerprint.matchAll().forEach { match -> match.method.apply {
             val index = indexOfFirstInstructionOrThrow {
                 (opcode == Opcode.INVOKE_VIRTUAL || opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
                         getReference<MethodReference>()?.isAudioTrackSetVolume() == true
@@ -235,6 +237,6 @@ val yandexVoiceOverTranslationPatch = patch(
                     move-result v$volumeRegister
                 """,
             )
-        }
+        } }
     }
 }

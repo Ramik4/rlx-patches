@@ -140,7 +140,7 @@ final class OfflineHls {
         final String videoCodec = codecs.split(",")[0];
         return new OfflineFormats.Stream(mediaUrl, PREMIUM_ITAG, "video/mp4; codecs=\"" + videoCodec + "\"",
                 length, labelHeight, fps, OfflineFormats.CODEC_VP9, bandwidth,
-                OfflineFormats.canDecodeVp9(size[0], size[1], fps), true, true);
+                OfflineFormats.canDecodeVp9(size[0], size[1], fps), true, true, "");
     }
 
     private static int itagOf(String url) {

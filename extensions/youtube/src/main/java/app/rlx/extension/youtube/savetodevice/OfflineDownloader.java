@@ -108,6 +108,10 @@ public final class OfflineDownloader {
         @Nullable
         volatile String subtitleStatus;
         volatile boolean cancelled;
+        /** Paused by the user (lavinhoque33): the transfer waits and keeps the bytes it has. */
+        volatile boolean paused;
+        /** The connection was lost: the transfer waits for it and goes on where it stopped. */
+        volatile boolean waitingForNetwork;
         volatile boolean timedOut;
         @Nullable
         volatile Future<?> future;
@@ -117,8 +121,13 @@ public final class OfflineDownloader {
         volatile OfflineFormats.Stream stream;
         final OfflineCaptions.Selection subtitles;
         final OfflineSponsorBlock.Selection sponsor;
+        /** {@link OfflineFormats.AudioTrack#id()} of the chosen language (lavinhoque33), null for the default. */
+        @Nullable
+        final String audioTrackId;
 
-        Task(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream, OfflineSponsorBlock.Selection sponsor) {
+        Task(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream, OfflineSponsorBlock.Selection sponsor,
+             @Nullable String audioTrackId) {
+            this.audioTrackId = audioTrackId;
             this.key = OfflineVideo.keyOf(resolved.videoId(), stream.isAudioOnly());
             this.videoId = resolved.videoId();
             this.title = resolved.title();
@@ -133,6 +142,7 @@ public final class OfflineDownloader {
 
         /** A playlist entry. Stream urls expire, so the stream is chosen when the task starts. */
         Task(String videoId, String title, int index, Batch batch) {
+            this.audioTrackId = null;
             this.key = OfflineVideo.keyOf(videoId, false);
             this.videoId = videoId;
             this.title = title;
@@ -145,6 +155,20 @@ public final class OfflineDownloader {
 
         State getState() {
             return state;
+        }
+
+        /** Only the transfer can be paused, not merging or saving. */
+        boolean canPause() {
+            return state == State.DOWNLOADING && !cancelled;
+        }
+
+        /** "Paused" or "Waiting for connection", or null while the task runs as usual. */
+        @Nullable
+        String transferStatus() {
+            if (state != State.DOWNLOADING) return null;
+            if (paused) return str("morphe_offline_download_paused");
+            if (waitingForNetwork) return str("morphe_offline_download_waiting_network");
+            return null;
         }
 
         void preparingTranslatedSubtitles() {
@@ -286,7 +310,7 @@ public final class OfflineDownloader {
             if (savedKeys.contains(OfflineVideo.keyOf(resolved.videoId(), stream.isAudioOnly()))) {
                 Utils.showToastShort(str("morphe_offline_already_downloaded"));
             } else {
-                enqueue(resolved, stream, sheet.sponsorSelection());
+                enqueue(resolved, stream, sheet.sponsorSelection(), sheet.audioTrackId());
             }
         }, () -> {
             sheet.dismiss();
@@ -368,8 +392,8 @@ public final class OfflineDownloader {
     // endregion
 
     private static void enqueue(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream,
-                                OfflineSponsorBlock.Selection sponsor) {
-        Task task = new Task(resolved, stream, sponsor);
+                                OfflineSponsorBlock.Selection sponsor, @Nullable String audioTrackId) {
+        Task task = new Task(resolved, stream, sponsor, audioTrackId);
         synchronized (tasks) {
             if (tasks.containsKey(task.key)) {
                 Utils.showToastShort(str("morphe_offline_already_downloading"));
@@ -379,15 +403,18 @@ public final class OfflineDownloader {
             task.future = queue.submit(() -> run(task));
         }
         Logger.printInfo(() -> "Queued " + task.key + " at " + task.qualityLabel + " " + stream.codec()
-                + " (itag " + stream.itag() + describeAudio(resolved, stream) + ")");
+                + " (itag " + stream.itag() + describeAudio(resolved, stream, audioTrackId) + ")");
         Utils.showToastShort(str("morphe_offline_download_started"));
         // The user just picked a quality, so the app is in the foreground and may start the service.
         OfflineServiceHooks.startDownloadForeground();
         notifyChanged(true);
     }
 
-    private static String describeAudio(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream) {
-        return stream.isAudioOnly() ? "" : ", audio itag " + resolved.audioFor(stream).itag();
+    private static String describeAudio(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream,
+                                        @Nullable String audioTrackId) {
+        String track = audioTrackId == null ? "" : ", audio track " + audioTrackId;
+        OfflineFormats.Stream audio = resolved.audioFor(stream, audioTrackId);
+        return stream.isAudioOnly() || audio == null ? track : ", audio itag " + audio.itag() + track;
     }
 
     // endregion
@@ -425,6 +452,30 @@ public final class OfflineDownloader {
             if (future != null) future.cancel(false);
             finish(task);
         }
+    }
+
+    /**
+     * Pauses or resumes the transfer of a task (lavinhoque33). A paused task keeps the bytes it has, and every
+     * range goes on from where it stopped. Open connections are closed, so no socket waits for its timeout.
+     */
+    static void setPaused(String key, boolean pause) {
+        Task task;
+        synchronized (tasks) {
+            task = tasks.get(key);
+        }
+        if (task == null) return;
+        synchronized (task) {
+            if (task.cancelled || task.paused == pause || (pause && !task.canPause())) return;
+            task.paused = pause;
+            task.notifyAll();
+        }
+        Logger.printInfo(() -> (pause ? "Pausing download " : "Resuming download ") + key);
+        if (pause) {
+            synchronized (task.connections) {
+                for (HttpURLConnection connection : task.connections) connection.disconnect();
+            }
+        }
+        notifyChanged(true);
     }
 
     static void cancelAll(boolean timedOut) {
@@ -528,6 +579,9 @@ public final class OfflineDownloader {
 
             downloadWithFallback(task, work, files);
             checkCancelled(task);
+            // Merging and saving cannot be paused.
+            task.paused = false;
+            task.waitingForNetwork = false;
 
             OfflineVideo saved = task.stream.isAudioOnly()
                     ? saveAudio(context, task, files[0])
@@ -607,8 +661,8 @@ public final class OfflineDownloader {
                         ? OfflineFormats.resolve(task.videoId, next, stream.premium() && stream.hls(),
                                 !task.subtitles.tracks().isEmpty())
                         : null;
-                final OfflineFormats.Stream match = other == null ? null : other.find(stream.key());
-                if (match == null) throw ex;
+                final OfflineFormats.Stream match = other == null ? null : other.find(stream.key(), task.audioTrackId);
+                if (match == null || !match.isAudioOnly() && other.audioFor(match, task.audioTrackId) == null) throw ex;
 
                 Logger.printInfo(() -> "HTTP 403 for " + task.key + ", retrying with client #" + other.clientIndex());
                 task.resolved = other;
@@ -621,7 +675,10 @@ public final class OfflineDownloader {
     private static List<Part> parts(Task task, File[] files) {
         List<Part> parts = new ArrayList<>(2);
         parts.add(new Part(task.stream, files[0]));
-        if (!task.stream.isAudioOnly()) parts.add(new Part(task.resolved.audioFor(task.stream), files[1]));
+        if (!task.stream.isAudioOnly()) {
+            OfflineFormats.Stream audio = task.resolved.audioFor(task.stream, task.audioTrackId);
+            parts.add(new Part(audio != null ? audio : task.resolved.audioFor(task.stream), files[1]));
+        }
         return parts;
     }
 
@@ -841,6 +898,7 @@ public final class OfflineDownloader {
     private static void downloadChunk(Task task, String url, long start, long end, RandomAccessFile output,
                                       @Nullable String userAgent, byte[] buffer) throws IOException {
         long position = start;
+        long recoveryWait = 0;
         for (int attempt = 1; ; attempt++) {
             checkTransfer(task);
             HttpURLConnection connection = openTransfer(task, url, position, end, userAgent);
@@ -876,6 +934,11 @@ public final class OfflineDownloader {
                 throw ex;
             } catch (IOException ex) {
                 checkTransfer(task);
+                if (position <= end && (recoveryWait = waitOut(task, ex, recoveryWait)) >= 0) {
+                    // Paused or offline: no attempt is used up, the range goes on from its position.
+                    attempt = 0;
+                    continue;
+                }
                 if (attempt >= CHUNK_ATTEMPTS || position > end) throw ex;
                 final int failedAttempt = attempt;
                 Logger.printInfo(() -> "Chunk " + start + "-" + end + " failed (attempt " + failedAttempt + "), resuming", ex);
@@ -889,24 +952,36 @@ public final class OfflineDownloader {
     /** Fallback for streams whose size the server does not reveal. */
     private static void downloadWhole(Task task, DownloadSource source, @Nullable String userAgent,
                                       byte[] buffer) throws IOException {
-        HttpURLConnection connection = openTransfer(task, source.url, -1, -1, userAgent);
-        boolean reusable = false;
-        try {
-            int code = connection.getResponseCode();
-            if (code == HttpURLConnection.HTTP_FORBIDDEN) throw new ForbiddenException();
-            if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
-            try (InputStream input = connection.getInputStream();
-                 OutputStream output = new FileOutputStream(source.file)) {
-                int read;
-                while ((read = readBuffer(task, input, buffer, buffer.length)) != 0) {
-                    output.write(buffer, 0, read);
-                    task.done.addAndGet(read);
-                    notifyChanged(false);
+        long recoveryWait = 0;
+        while (true) {
+            HttpURLConnection connection = openTransfer(task, source.url, -1, -1, userAgent);
+            boolean reusable = false;
+            long written = 0;
+            try {
+                int code = connection.getResponseCode();
+                if (code == HttpURLConnection.HTTP_FORBIDDEN) throw new ForbiddenException();
+                if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
+                try (InputStream input = connection.getInputStream();
+                     OutputStream output = new FileOutputStream(source.file)) {
+                    int read;
+                    while ((read = readBuffer(task, input, buffer, buffer.length)) != 0) {
+                        output.write(buffer, 0, read);
+                        written += read;
+                        task.done.addAndGet(read);
+                        notifyChanged(false);
+                    }
+                    reusable = true;
                 }
-                reusable = true;
+                return;
+            } catch (ForbiddenException | CancellationException ex) {
+                throw ex;
+            } catch (IOException ex) {
+                // A stream of unknown size cannot be resumed: it starts over.
+                task.done.addAndGet(-written);
+                if ((recoveryWait = waitOut(task, ex, recoveryWait)) < 0) throw ex;
+            } finally {
+                releaseTransfer(task, connection, reusable);
             }
-        } finally {
-            releaseTransfer(task, connection, reusable);
         }
     }
 
@@ -917,6 +992,7 @@ public final class OfflineDownloader {
         final long start = ranged ? segment.offset() : -1;
         final long end = ranged ? segment.offset() + segment.length() - 1 : -1;
         final int expectedCode = ranged ? HttpURLConnection.HTTP_PARTIAL : HttpURLConnection.HTTP_OK;
+        long recoveryWait = 0;
         for (int attempt = 1; ; attempt++) {
             checkTransfer(task);
             HttpURLConnection connection = openTransfer(task, segment.url(), start, end, userAgent);
@@ -945,6 +1021,10 @@ public final class OfflineDownloader {
             } catch (IOException ex) {
                 task.done.addAndGet(-written);
                 checkTransfer(task);
+                if ((recoveryWait = waitOut(task, ex, recoveryWait)) >= 0) {
+                    attempt = 0;
+                    continue;
+                }
                 if (attempt >= CHUNK_ATTEMPTS) throw ex;
                 final int failedAttempt = attempt;
                 Logger.printInfo(() -> "HLS segment failed (attempt " + failedAttempt + "), retrying", ex);
@@ -987,6 +1067,7 @@ public final class OfflineDownloader {
             int read = input.read(buffer, filled, length - filled);
             if (read < 0) break;
             filled += read;
+            if (task.waitingForNetwork) setWaitingForNetwork(task, false);
         }
         return filled;
     }
@@ -1014,6 +1095,7 @@ public final class OfflineDownloader {
 
     private static HttpURLConnection openTransfer(Task task, String url, long start, long end,
                                                    @Nullable String userAgent) throws IOException {
+        awaitTransfer(task);
         HttpURLConnection connection = open(url, start, end, userAgent);
         synchronized (task.connections) {
             try {
@@ -1038,6 +1120,77 @@ public final class OfflineDownloader {
             for (HttpURLConnection connection : task.connections) connection.disconnect();
         }
     }
+
+    // region pause and network recovery (lavinhoque33)
+
+    private static final long FIRST_RECOVERY_WAIT_MS = 2000;
+    private static final long MAX_RECOVERY_WAIT_MS = 30_000;
+
+    /** Waits while the task is paused or the device has no network. Cancellation ends the wait. */
+    private static void awaitTransfer(Task task) throws IOException {
+        while (true) {
+            checkTransfer(task);
+            synchronized (task) {
+                if (task.paused) {
+                    waitOn(task, 0);
+                    continue;
+                }
+            }
+            if (Utils.isNetworkConnected()) return;
+            setWaitingForNetwork(task, true);
+            synchronized (task) {
+                if (!task.paused && !task.cancelled) waitOn(task, FIRST_RECOVERY_WAIT_MS);
+            }
+        }
+    }
+
+    /**
+     * A transfer that failed because it was paused or the connection was lost waits instead of failing.
+     *
+     * @return The wait before the next attempt (0 when paused), or -1 if the failure is not one to wait out.
+     */
+    private static long waitOut(Task task, IOException failure, long previousWaitMs) throws IOException {
+        checkTransfer(task);
+        if (task.paused) return 0; // The next attempt waits in awaitTransfer.
+        if (!isConnectivityFailure(failure) && Utils.isNetworkConnected()) return -1;
+
+        setWaitingForNetwork(task, true);
+        final long waitMs = previousWaitMs <= 0 ? FIRST_RECOVERY_WAIT_MS
+                : Math.min(MAX_RECOVERY_WAIT_MS, previousWaitMs * 2);
+        Logger.printInfo(() -> "Connection lost for " + task.key + ", retrying in " + waitMs + " ms", failure);
+        synchronized (task) {
+            if (!task.paused && !task.cancelled) waitOn(task, waitMs);
+        }
+        return waitMs;
+    }
+
+    private static boolean isConnectivityFailure(IOException failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof java.net.UnknownHostException
+                    || cause instanceof java.net.SocketTimeoutException
+                    || cause instanceof java.net.SocketException
+                    || cause instanceof javax.net.ssl.SSLException) return true;
+        }
+        return false;
+    }
+
+    private static void setWaitingForNetwork(Task task, boolean waiting) {
+        if (task.waitingForNetwork == waiting) return;
+        task.waitingForNetwork = waiting;
+        notifyChanged(true);
+    }
+
+    /** Waits on the monitor of the task, which the caller holds. */
+    private static void waitOn(Task task, long millis) {
+        try {
+            task.wait(millis);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new CancellationException();
+        }
+    }
+
+    // endregion
 
     private static void checkTransfer(Task task) {
         checkCancelled(task);
@@ -1070,7 +1223,10 @@ public final class OfflineDownloader {
         if (clean.startsWith(".")) clean = "_" + clean.substring(1);
         if (clean.length() > 120) clean = clean.substring(0, 120).trim();
         if (clean.isEmpty()) clean = "video";
-        return String.format(Locale.US, "%s [%s]", clean, videoId);
+        if (OfflineOptions.includeVideoIdInFileNames()) return String.format(Locale.US, "%s [%s]", clean, videoId);
+        // The title ends the name now, and some file systems refuse a trailing dot or space.
+        clean = clean.replaceAll("[. ]+$", "");
+        return clean.isEmpty() ? "video" : clean;
     }
 
     static String displayName(String title, String videoId, String extension) {

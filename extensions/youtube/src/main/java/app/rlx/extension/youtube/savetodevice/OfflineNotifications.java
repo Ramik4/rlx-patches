@@ -94,7 +94,10 @@ final class OfflineNotifications {
         }
 
         int percent = task.getPercent();
-        String text = task.subtitleStatus != null ? task.subtitleStatus : switch (task.getState()) {
+        final String transfer = task.transferStatus();
+        String text = task.subtitleStatus != null ? task.subtitleStatus
+                : transfer != null ? (percent < 0 ? transfer : percent + "% · " + transfer)
+                : switch (task.getState()) {
             case MERGING -> str("morphe_offline_download_merging");
             case SAVING -> str("morphe_offline_download_saving");
             case QUEUED -> str("morphe_offline_download_queued");
@@ -109,8 +112,18 @@ final class OfflineNotifications {
 
         builder.setContentTitle(task.title)
                 .setContentText(text)
-                .setProgress(100, Math.max(0, percent), percent < 0 || task.getState() != OfflineDownloader.State.DOWNLOADING)
-                .addAction(action(context, android.R.drawable.ic_menu_close_clear_cancel, str("morphe_offline_cancel"),
+                .setProgress(100, Math.max(0, percent), percent < 0 || task.getState() != OfflineDownloader.State.DOWNLOADING);
+        // Pause and resume (lavinhoque33), only while the task downloads.
+        if (task.canPause()) {
+            final boolean paused = task.paused;
+            builder.addAction(action(context,
+                    paused ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause,
+                    str(paused ? "morphe_offline_resume" : "morphe_offline_pause"),
+                    serviceIntent(context, OfflineServiceHooks.KEEP_ALIVE_SERVICE,
+                            paused ? OfflineServiceHooks.ACTION_DOWNLOAD_RESUME : OfflineServiceHooks.ACTION_DOWNLOAD_PAUSE,
+                            task.key, task.key.hashCode() + 1)));
+        }
+        builder.addAction(action(context, android.R.drawable.ic_menu_close_clear_cancel, str("morphe_offline_cancel"),
                         serviceIntent(context, OfflineServiceHooks.KEEP_ALIVE_SERVICE,
                                 OfflineServiceHooks.ACTION_DOWNLOAD_CANCEL, task.key, task.key.hashCode())));
         if (batch != null) {

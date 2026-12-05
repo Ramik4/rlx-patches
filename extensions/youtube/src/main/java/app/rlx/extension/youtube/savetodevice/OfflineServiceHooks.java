@@ -56,6 +56,8 @@ public final class OfflineServiceHooks {
     static final String ACTION_DOWNLOAD_START = ACTION_PREFIX + "DOWNLOAD_START";
     static final String ACTION_DOWNLOAD_CANCEL = ACTION_PREFIX + "DOWNLOAD_CANCEL";
     static final String ACTION_DOWNLOAD_CANCEL_ALL = ACTION_PREFIX + "DOWNLOAD_CANCEL_ALL";
+    static final String ACTION_DOWNLOAD_PAUSE = ACTION_PREFIX + "DOWNLOAD_PAUSE";
+    static final String ACTION_DOWNLOAD_RESUME = ACTION_PREFIX + "DOWNLOAD_RESUME";
 
     private static final class ServiceState {
         final String name;
@@ -341,6 +343,9 @@ public final class OfflineServiceHooks {
                 if (key != null) OfflineDownloader.cancel(key);
             } else if (ACTION_DOWNLOAD_CANCEL_ALL.equals(action)) {
                 OfflineDownloader.cancelAll(false);
+            } else if (ACTION_DOWNLOAD_PAUSE.equals(action) || ACTION_DOWNLOAD_RESUME.equals(action)) {
+                String key = intent.getStringExtra(OfflineScreens.EXTRA_VIDEO_ID);
+                if (key != null) OfflineDownloader.setPaused(key, ACTION_DOWNLOAD_PAUSE.equals(action));
             }
         } catch (Exception ex) {
             Logger.printException(() -> "Download command failed: " + action, ex);

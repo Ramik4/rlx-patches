@@ -12,6 +12,7 @@
     "auto_captions_style": "both_disabled",
     "auto_translate_additional_languages": true,
     "back_button_always_exits_feed": false,
+    "copy_transcript": false,
     "copy_video_link_with_timestamp_button": false,
     "custom_playback_speeds": "0.5\n0.75\n0.85\n0.9\n0.95\n1.0\n1.1\n1.15\n1.25\n1.35\n1.5\n1.75\n2.0\n2.25\n2.5",
     "debug_toast_on_error": false,
@@ -24,7 +25,6 @@
     "disable_playback_speed_music": true,
     "disable_shorts_resuming_on_startup": true,
     "disable_sign_in_to_tv_popup": true,
-    "disable_toolbar_navigation_tabs": false,
     "enhanced_ambient_mode": true,
     "enhanced_ambient_mode_blur": 20,
     "enhanced_ambient_mode_smoothing": 10,
@@ -42,11 +42,10 @@
     "hide_comments_channel_guidelines": false,
     "hide_comments_community_guidelines": false,
     "hide_comments_create_a_short_button": false,
-    "hide_comments_gift_button": false,
     "hide_comments_thanks_button": false,
-    "hide_comments_timed_reactions": false,
     "hide_community_button": false,
     "hide_compact_banner": false,
+    "hide_create_button": true,
     "hide_creator_store_shelf": false,
     "hide_emergency_box": false,
     "hide_end_screen_store_banner": false,
@@ -57,6 +56,9 @@
     "hide_info_panels": false,
     "hide_join_membership_button": false,
     "hide_links_preview": false,
+    "hide_live_chat_gift_button": false,
+    "hide_live_chat_thanks_button": false,
+    "hide_live_chat_timed_reactions": false,
     "hide_medical_panels": false,
     "hide_members_shelf": false,
     "hide_merchandise_banners": false,
@@ -71,6 +73,7 @@
     "hide_report_button": true,
     "hide_self_sponsor_ads": false,
     "hide_shopping_links": false,
+    "hide_shorts_action_button_labels": true,
     "hide_shorts_effect_button": false,
     "hide_shorts_green_screen_button": false,
     "hide_shorts_hashtag_button": false,
@@ -88,10 +91,12 @@
     "hide_store_button": false,
     "hide_subscribers_community_guidelines": false,
     "hide_surveys": false,
+    "hide_toolbar_cast_button": true,
     "hide_transcript_section": true,
     "hide_video_labels": false,
     "hide_you_may_like_section": false,
     "hide_youtube_premium_promotions": false,
+    "miniplayer_swipe_up_expand": true,
     "miniplayer_type": "minimal_bar_2",
     "native_snackbar": true,
     "navigation_bar_animations": true,
@@ -101,7 +106,7 @@
     "on_the_go": false,
     "open_post_images_fullscreen": true,
     "override_youtube_music_buttons": true,
-    "patches_update_notice": "off",
+    "patches_update_notice": "stable",
     "play_all_button_type": "videos_only_with_time_descending",
     "playback_in_feeds": 0,
     "playback_speed_channel_whitelist_flyout_menu": true,
@@ -135,7 +140,7 @@
     "vot_max_speech_rate": 12,
     "vot_original_audio_volume": 10,
     "vot_translation_volume": 70,
-    "vot_tts_voice_type": "en-AU-WilliamMultilingualNeural",
+    "vot_tts_voice_type": "pt-BR-ThalitaMultilingualNeural",
     "yandex_vot_audio_proxy_enabled": false,
     "yandex_vot_enabled": true,
     "yandex_vot_original_audio_volume": 10
@@ -164,7 +169,7 @@
     "music_miniplayer_glass_album_tint": false,
     "music_navigation_bar_glass": true,
     "music_play_album_songs": true,
-    "patches_update_notice": "off",
+    "patches_update_notice": "stable",
     "ryd_estimated_like": false,
     "ryd_toast_on_connection_error": false,
     "sb_enabled": false,
@@ -182,16 +187,25 @@
       "miniplayer_type": [
         "minimal_bar"
       ],
+      "patches_update_notice": [
+        "off"
+      ],
       "splash_screen_style": [
         "fps_60_one_second"
       ],
       "theme_color_dark": [
         "app_default"
+      ],
+      "vot_tts_voice_type": [
+        "en-AU-WilliamMultilingualNeural"
       ]
     },
     "music": {
       "header_logo": [
         "custom"
+      ],
+      "patches_update_notice": [
+        "off"
       ],
       "splash_screen_style": [
         "fps_60_one_second"

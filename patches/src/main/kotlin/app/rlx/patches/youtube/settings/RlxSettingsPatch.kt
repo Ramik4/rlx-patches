@@ -19,8 +19,8 @@ import app.rlx.patches.shared.rlxCorePatch
  * branding, theme and settings options are moved here (RlxCustomizations.kt).
  */
 val RLX_CUSTOMIZATIONS_SCREEN = PreferenceScreen.Screen(
-    // The settings root is sorted by key: right below "About", above the Morphe screens.
-    key = "morphe_settings_screen_00_rlx_customizations",
+    // The first screen of the "App" section (RlxSettingsLayout.kt).
+    key = "morphe_rlx_customizations_screen",
     titleKey = "rlx_customizations_screen_title",
     summaryKey = null,
     icon = "@drawable/rlx_settings_screen_customizations",
@@ -37,7 +37,6 @@ val rlxSettingsPatch = rlxCorePatch(
     sharedExtensionPatch = sharedExtensionPatch,
     mainActivityOnCreateFingerprint = YouTubeActivityOnCreateFingerprint,
     customizationsScreen = RLX_CUSTOMIZATIONS_SCREEN,
-    afterSettingsWritten = ::orderRlxSettingsRoot,
 )
 
 /**
@@ -47,7 +46,7 @@ val rlxSettingsPatch = rlxCorePatch(
  */
 fun moveRlxCustomizations() {
     moveToRlxCustomizations(
-        sources = listOf(PreferenceScreen.GENERAL, PreferenceScreen.MISC),
+        settings = PreferenceScreen,
         target = RLX_CUSTOMIZATIONS_SCREEN,
     )
     applyRlxSettingsLayout()
