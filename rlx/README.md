@@ -171,8 +171,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   builds), the patched app and its version (*YouTube 21.47.483*), whether a newer RLX release is out (GitHub API,
   once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir), *Updates* with the
   switch of the in-app update notice, the credits (Morphe links to Morphe Patches, the only link to Morphe on the
-  page) and the license notice. The local forms of the font are off (`locl`): the Turkish forms of some system fonts
-  draw every "i" as "ı" in a WebView. A tap on the version shows the notes of the latest release (its
+  page) and the license notice. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in

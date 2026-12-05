@@ -214,19 +214,12 @@ public final class RlxAboutPage {
                 .append("</a>");
     }
 
-    /**
-     * Turns off the local forms of the font (OpenType locl): the Turkish forms of some system fonts draw every
-     * "i" of the page as a dotless "ı" in a WebView.
-     */
-    private static final String NO_LOCAL_FORMS = "<style>*{font-feature-settings:\"locl\" 0}</style>";
-
     private static String createHtml(Context context) {
         final String version = RlxInfo.rlxVersion();
         final String release = releaseOf(version);
         final boolean testBuild = !release.equals(version);
 
         StringBuilder html = new StringBuilder(AboutDialogStyle.documentStart(context))
-                .append(NO_LOCAL_FORMS)
                 .append(AboutDialogStyle.pageStart(true));
 
         // Icon and name of RLX Patches (the icon of the source in Morphe Manager).
@@ -355,7 +348,6 @@ public final class RlxAboutPage {
      */
     private static String createNotesHtml(Context context) {
         StringBuilder html = new StringBuilder(AboutDialogStyle.documentStart(context))
-                .append(NO_LOCAL_FORMS)
                 .append(AboutDialogStyle.pageStart(false))
                 .append("<div class=\"dialog-header\"><div class=\"dialog-title\">RLX Patches ")
                 .append(nonBreaking(AboutDialogStyle.isolateLtr(String.valueOf(latestVersion))))
