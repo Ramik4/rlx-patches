@@ -6,7 +6,13 @@
       "license": "GPL-3.0",
       "kind": "library",
       "usedBy": "piko",
-      "ref": "v0.1.5"
+      "ref": "v0.1.5",
+      "commit": "bd967b6553e557e6940206f1d72f453387e55a31",
+      "version": "0.1.5",
+      "morphePatcher": "2.3.0",
+      "morphePatchesLibrary": "2.2.0-dev.4",
+      "imported": "794b5029acf4b24262ee84a5f7c26751283ec36d",
+      "importedAt": "2026-12-08"
     },
     "piko-patches-library": {
       "repository": "https://github.com/crimera/piko-patches-library",
@@ -20,7 +26,10 @@
       "repository": "https://github.com/crimera/piko",
       "license": "GPL-3.0",
       "kind": "app",
-      "apps": ["instagram", "x"],
+      "apps": [
+        "instagram",
+        "x"
+      ],
       "ref": "v3.12.0",
       "replaceText": "rlx/sources/replace-piko.txt"
     }
