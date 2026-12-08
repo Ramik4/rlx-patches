@@ -10,12 +10,15 @@ package app.morphe.patches.youtube.layout.statusbar
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.youtube.layout.buttons.navigation.translucentNavigationBarFeatureFlagsPatch
 import app.morphe.patches.youtube.misc.engagement.engagementPanelHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
+import app.morphe.patches.youtube.misc.playservice.is_21_49_or_greater
+import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
 import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
@@ -36,6 +39,7 @@ val hideStatusBarPatch = patch(
         settingsPatch,
         playerTypeHookPatch,
         engagementPanelHookPatch,
+        versionCheckPatch,
         // The flags of the translucent navigation bar must be turned off with the edge to edge
         // top bar, also if the Navigation bar patch is not included.
         translucentNavigationBarFeatureFlagsPatch,
@@ -59,20 +63,25 @@ val hideStatusBarPatch = patch(
         // (transparent status bar over Shorts and the player). The flag is turned off only when the
         // status bar is hidden, as it then leaves an empty bar above the player, and when the window
         // is laid out below the status bar, as the room left for the status bar then covers the top bars.
-        EdgeToEdgeTopBarFeatureFlagFingerprint.matchAll().forEach {
-            // Overrides every read of the flag in the method.
-            it.method.insertLiteralOverride(
-                it.instructionMatches.first().index,
-                "$EXTENSION_CLASS->useEdgeToEdgeTopBar(Z)Z"
-            )
-        }
+        // 21.49+ always uses the edge to edge top bar.
+        if (!is_21_49_or_greater) {
+            EdgeToEdgeTopBarFeatureFlagFingerprint.matchAll().forEach {
+                // Overrides every read of the flag in the method.
+                it.method.insertLiteralOverride(
+                    it.instructionMatches.first().index,
+                    "$EXTENSION_CLASS->useEdgeToEdgeTopBar(Z)Z"
+                )
+            }
 
-        // The status bar color that follows the scrolling top bar needs the edge to edge top bar.
-        StatusBarScrollColorFeatureFlagFingerprint.matchAllOrNull()?.forEach {
-            it.method.insertLiteralOverride(
-                it.instructionMatches.first().index,
-                "$EXTENSION_CLASS->useStatusBarScrollColor(Z)Z"
-            )
+            // The status bar color that follows the scrolling top bar needs the edge to edge top bar.
+            // The same flag makes the top bar transparent, which the gradient at the top of the 'You' tab
+            // goes on below, so it is left on where the edge to edge top bar can't be turned off.
+            StatusBarScrollColorFeatureFlagFingerprint.matchAllOrNull()?.forEach {
+                it.method.insertLiteralOverride(
+                    it.instructionMatches.first().index,
+                    "$EXTENSION_CLASS->useStatusBarScrollColor(Z)Z"
+                )
+            }
         }
 
         setExtensionIsPatchIncluded(EXTENSION_CLASS)
@@ -127,6 +136,24 @@ val hideStatusBarPatch = patch(
                     "invoke-static { v$insetsRegister, v$viewRegister }, " +
                             "$EXTENSION_CLASS->setSystemWindowInsetTop(Landroid/graphics/Rect;Landroid/view/View;)V"
                 )
+            }
+        }
+
+        // Without the edge to edge top bar, Shorts pads its player with the top inset of the window,
+        // but the window is already laid out below that inset. With the status bar hidden and the player
+        // kept below the display cutout, the Shorts player is then laid out below the cutout twice.
+        ShortsPlayerTopInsetPaddingFingerprint.let {
+            it.method.apply {
+                listOf(it.instructionMatches.first(), it.instructionMatches.last()).forEach { match ->
+                    val instruction = match.getInstruction<FiveRegisterInstruction>()
+
+                    replaceInstruction(
+                        match.index,
+                        "invoke-static { v${instruction.registerC}, v${instruction.registerD}, " +
+                                "v${instruction.registerE}, v${instruction.registerF}, v${instruction.registerG} }, " +
+                                "$EXTENSION_CLASS->setShortsPlayerPadding(Landroid/view/View;IIII)V"
+                    )
+                }
             }
         }
     }

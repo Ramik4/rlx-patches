@@ -63,7 +63,6 @@ import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.patches.AddToQueuePatch;
-import app.morphe.extension.youtube.patches.CopyTranscriptPatch;
 import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
 import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.LoopCountPatch;
@@ -75,8 +74,9 @@ import app.morphe.extension.youtube.patches.SaveToWatchLaterPatch;
 import app.morphe.extension.youtube.patches.ShortsAutoplayPatch;
 import app.morphe.extension.youtube.patches.VideoDelayPatch;
 import app.morphe.extension.youtube.patches.VideoInformation;
-import app.morphe.extension.youtube.patches.ghostplay.GhostPlayPatch;
+import app.morphe.extension.youtube.patches.captions.CopyTranscriptPatch;
 import app.morphe.extension.youtube.patches.components.PlayerFlyoutMenuComponentsFilter;
+import app.morphe.extension.youtube.patches.ghostplay.GhostPlayPatch;
 import app.morphe.extension.youtube.patches.onthego.OnTheGoPatch;
 import app.morphe.extension.youtube.patches.playback.speed.ShortsPlaybackSpeedFlyoutPatch;
 import app.morphe.extension.youtube.patches.queue.PlaylistCardSource;
@@ -944,6 +944,9 @@ public final class FlyoutUtils {
         } else {
             nextButtonIndex = addVideoFlyoutButtons(flyoutPanel, nextButtonIndex);
         }
+        // Menus opened without an element, such as the player settings menu, do not set the sender.
+        // Otherwise, they get the items of the post the previous menu was opened from.
+        senderViewRef = new WeakReference<>(null);
 
         if (nextButtonIndex > 0) {
             addFlyoutMenuItem(flyoutPanel, null, null, null, nextButtonIndex, true, null, null, true);

@@ -95,11 +95,17 @@ internal fun rlxCorePatch(
     execute {
         addAppResources("rlx")
 
-        // The icons of the RLX screens are in settings/drawable, where Morphe copies the icons of the screens
-        // declared before its settings resources are written from. Downloads is declared later (YouTube).
+        // The icons of the RLX screens are in settings/drawable. Morphe copies only the icons of its own screens
+        // (morphe_settings_screen_*), so RLX copies its own.
         copyResources(
             "settings",
-            ResourceGroup("drawable", "rlx_settings_screen_downloads.xml", "rlx_settings_screen_downloads_bold.xml"),
+            ResourceGroup(
+                "drawable",
+                "rlx_settings_screen_customizations.xml",
+                "rlx_settings_screen_customizations_bold.xml",
+                "rlx_settings_screen_downloads.xml",
+                "rlx_settings_screen_downloads_bold.xml",
+            ),
         )
 
         // Videos exported from the downloads of the app go to Download/YouTube (YouTube Music: Download/YouTube

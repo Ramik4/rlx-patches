@@ -60,7 +60,8 @@ internal object BottomNavRowHeightFingerprint : Fingerprint(
             parameters = listOf("L", "F"),
             returnType = "L",
             location = MatchAfterWithin(5)
-        )
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately())
     )
 )
 
@@ -226,6 +227,20 @@ internal object NavScreenContentStateConstructorFingerprint : Fingerprint(
 )
 
 /**
+ * 2026.47.0+
+ *
+ * Composable of each screen in the navigation stack of the navigation bar screen.
+ * Builds the [NavScreenContentStateConstructorFingerprint] state of the screen.
+ */
+internal object NavScreenContentFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        checkCast("Lcom/reddit/screen/BaseScreen;"),
+        newInstance({ NavScreenContentStateToStringFingerprint.originalClassDef.type })
+    )
+)
+
+/**
  * Places the bottom navigation bar of screens where it hides while scrolling.
  */
 internal object BottomNavBarPlacementFingerprint : Fingerprint(
@@ -312,6 +327,25 @@ internal object CreateButtonOffsetFingerprint : Fingerprint(
         ),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
         opcode(Opcode.NEG_INT, location = MatchAfterWithin(5))
+    )
+)
+
+/**
+ * 2026.47.0+
+ *
+ * Create chat button. Parameters: modifier, chat view source, ..., composer, changed flags.
+ */
+internal object CreateChatButtonFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "L",
+        $$"Lcom/reddit/matrix/analytics/MatrixAnalytics$ChatViewSource;",
+        "L",
+        "L",
+        "I"
+    ),
+    filters = listOf(
+        newInstance("Lcom/reddit/matrix/feature/fab/CreateChatFabViewModel;")
     )
 )
 

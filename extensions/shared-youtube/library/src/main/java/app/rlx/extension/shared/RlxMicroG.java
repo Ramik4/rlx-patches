@@ -17,7 +17,7 @@ import org.json.JSONObject;
 /**
  * RLX: the update button of Morphe's "MicroG is outdated" dialog downloads the MicroG-RE file
  * without launcher icon for the ABI of the device ({@code microg-<version>-noicon-arm64-v8a.apk}),
- * instead of opening the download page, which gives the universal file with icon.
+ * when MicroG-RE cannot update itself, instead of the universal file with icon.
  * Hooked in {@code GmsCoreSupportPatch}; see rlx/README.md.
  */
 @SuppressWarnings("unused")
@@ -30,7 +30,8 @@ public final class RlxMicroG {
     }
 
     /**
-     * Called with the latest MicroG-RE release (GitHub API) that Morphe fetched for its update check.
+     * Called with the latest MicroG-RE release that Morphe fetched for its update check
+     * ({@code app-release.json} of MicroG-RE, or a release of the GitHub API).
      */
     public static void setLatestRelease(@Nullable JSONObject release) {
         updateDownloadUrl = release == null ? null : findDownload(release.optJSONArray("assets"));
@@ -62,7 +63,8 @@ public final class RlxMicroG {
             JSONObject asset = assets.optJSONObject(i);
             if (asset == null) continue;
             String name = asset.optString("name");
-            String url = asset.optString("browser_download_url");
+            // app-release.json names the link download_url, the GitHub API browser_download_url.
+            String url = asset.optString("download_url", asset.optString("browser_download_url"));
             if (name.endsWith(nameSuffix) && url.startsWith("https://github.com/")) {
                 return url;
             }
