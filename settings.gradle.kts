@@ -36,6 +36,9 @@ settings {
 
 include(":patches:stub")
 
+// RLX: projects and libraries of the imported sources, see rlx/settings.gradle.kts.
+apply(from = "rlx/settings.gradle.kts")
+
 // Include morphe-patcher as composite builds if they exist locally
 mapOf(
     "morphe-patcher" to "app.morphe:morphe-patcher",

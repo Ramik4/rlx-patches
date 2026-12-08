@@ -18,6 +18,33 @@ the<SourceSetContainer>().named("main") {
     }
 }
 
+// Patches of the imported sources (apps/*, rlx/sources.lock): Instagram and X from Piko. Their classes
+// and resources are bundled into the patches file; the check of their Morphe versions runs first.
+apply(from = rootProject.file("rlx/sources.gradle.kts"))
+
+dependencies {
+    "runtimeOnly"(project(":apps:instagram"))
+    "runtimeOnly"(project(":apps:x"))
+}
+
+// The licences and notices of the imported sources travel with the patches file (their section 7b
+// notices must be in every distribution): notices/<source>/LICENSE and NOTICE.
+val rlxSourceNotices = tasks.register<Sync>("rlxSourceNotices") {
+    description = "Bundles the licences and notices of the imported sources"
+    from(rootProject.file("rlx/sources")) {
+        include("*/LICENSE", "*/NOTICE")
+    }
+    into(layout.buildDirectory.dir("generated/rlx-notices/notices"))
+}
+
+the<SourceSetContainer>().named("main") {
+    resources.srcDir(rlxSourceNotices.map { it.destinationDir.parentFile })
+}
+
+tasks.named("buildAndroid") {
+    dependsOn(":apps:instagram:animalsnifferMain", ":apps:x:animalsnifferMain", ":apps:piko-common:animalsnifferMain")
+}
+
 // The extensions are added to the resources by the Morphe Gradle plugin; the patches file is
 // the jar (.mpp), so filter it there too.
 tasks.withType<Jar>().configureEach {
@@ -97,3 +124,4 @@ tasks.register<JavaExec>("validateRlxApk") {
         )
     }
 }
+

@@ -13,7 +13,7 @@ apply(from = rootProject.file("rlx/patches.gradle.kts"))
 patches {
     about {
         name = "RLX Patches"
-        description = "Morphe patches + voice over translation (Yandex), Save to device, quick download menu and RLX settings, for YouTube and YouTube Music"
+        description = "Morphe patches + voice over translation (Yandex), Save to device, quick download menu and RLX settings, for YouTube and YouTube Music, and Piko patches for Instagram and X"
         source = "git@github.com:Ramik4/rlx-patches.git"
         author = "Ramik4"
         contact = "https://github.com/Ramik4/rlx-patches/issues"
