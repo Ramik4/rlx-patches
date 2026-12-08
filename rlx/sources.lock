@@ -20,7 +20,13 @@
       "kind": "library",
       "usedBy": "piko",
       "ref": "v0.11.0-dev.1",
-      "replaceText": "rlx/sources/replace-piko.txt"
+      "replaceText": "rlx/sources/replace-piko.txt",
+      "commit": "9738a181ede492bfdbb9fa45033999bd1a10f4aa",
+      "version": "0.11.0-dev.1",
+      "morphePatcher": "2.4.0",
+      "morphePatchesLibrary": "2.2.0-dev.4",
+      "imported": "cc3161181f6c9591dcceb53f9007096c3d67c463",
+      "importedAt": "2026-12-08"
     },
     "piko": {
       "repository": "https://github.com/crimera/piko",
