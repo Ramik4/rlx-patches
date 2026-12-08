@@ -1,0 +1,6 @@
+package app.morphe.patches.all.misc.resources==>package app.crimera.patches.resources
+import app.morphe.patches.all.misc.resources.==>import app.crimera.patches.resources.
+":extensions:shared:==>":extensions:piko-shared:
+listOf("shared",==>listOf("piko-shared",
+addAppResources("shared")==>addAppResources("piko-shared")
+libs.piko.extension.library==>project(":extensions:piko-shared:extension-library")

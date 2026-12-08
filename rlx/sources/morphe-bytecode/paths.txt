@@ -1,0 +1,4 @@
+# git filter-repo --paths-from-file rules for crimera/morphe-bytecode (see rlx/README.md).
+regex:^src/main/kotlin/(.*)$==>apps/piko-common/src/main/kotlin/\1
+regex:^LICENSE$==>rlx/sources/morphe-bytecode/LICENSE
+regex:^NOTICE$==>rlx/sources/morphe-bytecode/NOTICE

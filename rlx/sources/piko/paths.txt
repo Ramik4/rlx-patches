@@ -1,0 +1,23 @@
+# git filter-repo --paths-from-file rules for crimera/piko (see rlx/README.md, "Imported sources").
+# Only the Instagram and new X (NewX) patches are imported; the old X patches are not.
+# Each rule renames the matching upstream path; paths no rule matches are not imported.
+
+# Patches
+regex:^patches/src/main/kotlin/app/crimera/patches/instagram/(.*)$==>apps/instagram/src/main/kotlin/app/crimera/patches/instagram/\1
+regex:^patches/src/main/kotlin/app/crimera/patches/newx/(.*)$==>apps/x/src/main/kotlin/app/crimera/patches/newx/\1
+
+# Resources: strings per app, and the strings Piko shares between its apps (renamed: "shared" is Morphe's)
+regex:^patches/src/main/resources/addresources/(values[^/]*)/instagram/(.*)$==>apps/instagram/src/main/resources/addresources/\1/instagram/\2
+regex:^patches/src/main/resources/addresources/(values[^/]*)/newx/(.*)$==>apps/x/src/main/resources/addresources/\1/newx/\2
+regex:^patches/src/main/resources/addresources/(values[^/]*)/shared/(.*)$==>apps/piko-common/src/main/resources/addresources/\1/piko-shared/\2
+regex:^patches/src/main/resources/instagram/(.*)$==>apps/instagram/src/main/resources/instagram/\1
+regex:^patches/src/main/resources/newx/(.*)$==>apps/x/src/main/resources/newx/\1
+
+# Extensions (the shared extension is renamed: extensions/shared is Morphe's)
+regex:^extensions/instagram/(.*)$==>extensions/instagram/\1
+regex:^extensions/newx/(.*)$==>extensions/newx/\1
+regex:^extensions/shared/(.*)$==>extensions/piko-shared/\1
+
+# Licence and notices
+regex:^LICENSE$==>rlx/sources/piko/LICENSE
+regex:^NOTICE$==>rlx/sources/piko/NOTICE
