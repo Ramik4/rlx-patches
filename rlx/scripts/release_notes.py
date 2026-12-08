@@ -90,7 +90,9 @@ def supported_versions():
     """The newest recommended version of each app, and the newest one at all (experimental)."""
     supported = []
     patches = json.load(open(os.path.join(ROOT, "patches-list.json"), encoding="utf-8"))["patches"]
-    for app in ("YouTube", "YouTube Music"):
+    # The app name of the patches list, and the name shown (Piko names the current X app NewX).
+    for app, shown in (("YouTube", "YouTube"), ("YouTube Music", "YouTube Music"),
+                       ("Instagram", "Instagram"), ("NewX", "X")):
         stable, every = set(), set()
         for patch in patches:
             for package in patch.get("compatiblePackages") or []:
@@ -102,7 +104,7 @@ def supported_versions():
                         stable.add(target["version"])
         if not every:
             continue
-        text = f"* **{app}** {max(stable, key=key)}" if stable else f"* **{app}**"
+        text = f"* **{shown}** {max(stable, key=key)}" if stable else f"* **{shown}**"
         newest = max(every, key=key)
         if not stable or key(newest) > key(max(stable, key=key)):
             text += f" (up to {newest}, experimental)"
