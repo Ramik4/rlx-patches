@@ -416,7 +416,7 @@ in `app.morphe.*` that are not the same as Morphe's.
   recommended version of each app with Morphe CLI (`--validate`), and lists the patches that fail
   (broken fingerprints) in the summary of the run. The stock APKs are assets of the draft release
   `source` of the repository that builds the app (`Ramik4/insta-piko`, `Ramik4/x-piko`,
-  `Ramik4/yt-morphe`), found by their version; other apps use the draft release `apks` of this
+  `Ramik4/yt-morphe`, `Ramik4/yt-music-morphe`), `.apkm` bundles or `.apk`, found by their version; other apps use the draft release `apks` of this
   repository. Reading the drafts of another repository needs the secret `APPS_TOKEN` (a fine-grained
   token with "Contents: Read and write" on those repositories). Apps without their APK are skipped.
 
