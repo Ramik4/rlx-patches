@@ -1,0 +1,154 @@
+name: Apps check
+
+# Patches the recommended version of every app of the bundle with Morphe CLI, with fingerprint
+# validation, and reports the patches that fail (broken fingerprints) in the summary of the run.
+#
+# The stock APKs are assets of the draft release `source` of the repository that builds the app
+# (Ramik4/insta-piko, Ramik4/x-piko, Ramik4/yt-morphe; drafts are not public), any file name: the APK
+# of the recommended version is found by its version. Apps without a repository there use the draft
+# release `apks` of this repository. An app without the APK of its version is reported as skipped.
+#
+# Reading a draft release of another repository needs the secret APPS_TOKEN: a fine-grained token
+# with "Contents: Read and write" on those repositories (GitHub shows drafts only with write access).
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Packages to check, comma separated (empty: all)'
+        required: false
+        default: ''
+  push:
+    branches-ignore:
+      - upstream
+    paths:
+      - 'apps/**'
+      - 'extensions/instagram/**'
+      - 'extensions/newx/**'
+      - 'extensions/piko-shared/**'
+      - 'rlx/sources.lock'
+      - 'rlx/sources/**'
+      - 'rlx/*.gradle.kts'
+      - '.github/workflows/rlx-apps.yml'
+
+permissions:
+  # Reading the assets of a draft release needs write access to the contents.
+  contents: write
+  packages: read
+
+env:
+  TZ: Asia/Dubai
+  JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Dubai
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Patch recommended versions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Gradle
+        uses: burrunan/gradle-cache-action@v3
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :patches:buildAndroid :patches:rlxRecommendedVersions --no-daemon
+
+      - name: Download Morphe CLI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo MorpheApp/morphe-desktop --pattern 'morphe-desktop-*-all.jar' \
+            --dir "$RUNNER_TEMP/cli"
+          ls "$RUNNER_TEMP/cli"
+
+      - name: Patch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPS_TOKEN: ${{ secrets.APPS_TOKEN }}
+          APPS: ${{ inputs.apps }}
+        run: |
+          mpp="$(ls patches/build/libs/rlx-patches-*.mpp)"
+          cli="$(ls "$RUNNER_TEMP"/cli/morphe-desktop-*-all.jar)"
+          versions=patches/build/rlx/recommended-versions.txt
+          aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)"
+          summary="$GITHUB_STEP_SUMMARY"
+          echo "## Recommended versions, patched with fingerprint validation" >> "$summary"
+          echo "" >> "$summary"
+          echo "Bundle: \`$(basename "$mpp")\`" >> "$summary"
+          echo "" >> "$summary"
+          echo "| App | Version | Result |" >> "$summary"
+          echo "| --- | --- | --- |" >> "$summary"
+          failed=0
+          mkdir -p "$RUNNER_TEMP/apks" "$RUNNER_TEMP/results"
+          while read -r package version; do
+            if [ -n "$APPS" ] && ! echo ",$APPS," | grep -q ",$package,"; then continue; fi
+            # Repository and draft release with the stock APK of the app
+            case "$package" in
+              com.instagram.android) repo=Ramik4/insta-piko release=source ;;
+              com.twitter.android) repo=Ramik4/x-piko release=source ;;
+              com.google.android.youtube) repo=Ramik4/yt-morphe release=source ;;
+              *) repo="$GITHUB_REPOSITORY" release=apks ;;
+            esac
+            token="$GH_TOKEN"
+            if [ "$repo" != "$GITHUB_REPOSITORY" ]; then
+              if [ -z "$APPS_TOKEN" ]; then
+                echo "| $package | $version | skipped: the secret \`APPS_TOKEN\` is not set (needed to read \`$repo\`) |" >> "$summary"
+                continue
+              fi
+              token="$APPS_TOKEN"
+            fi
+            dir="$RUNNER_TEMP/apks/$package"
+            mkdir -p "$dir"
+            # A draft has no tag yet, so it is found in the list of releases
+            GH_TOKEN="$token" gh api "repos/$repo/releases?per_page=100" \
+              -q ".[] | select(.tag_name==\"$release\") | .assets[] | select(.name|endswith(\".apk\")) | .url" \
+              < /dev/null 2>/dev/null > "$dir/urls.txt" || true
+            n=0
+            while read -r url; do
+              n=$((n + 1))
+              GH_TOKEN="$token" gh api -H "Accept: application/octet-stream" "$url" < /dev/null > "$dir/$n.apk" || rm -f "$dir/$n.apk"
+            done < "$dir/urls.txt"
+            apk="" found=""
+            for f in "$dir"/*.apk; do
+              [ -f "$f" ] || continue
+              v="$("$aapt" dump badging "$f" 2>/dev/null | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")"
+              found="$found $v"
+              [ "$v" = "$version" ] && apk="$f"
+            done
+            if [ -z "$apk" ]; then
+              echo "| $package | $version | skipped: upload the APK of $version to the draft release \`$release\` of \`$repo\`${found:+ (found:$found)} |" >> "$summary"
+              continue
+            fi
+            result="$RUNNER_TEMP/results/$package.json"
+            echo "::group::$package $version"
+            java -jar "$cli" patch -p "$mpp" --validate --continue-on-error --unsigned \
+              -r "$result" -o "$RUNNER_TEMP/$package-patched.apk" "$apk" < /dev/null || true
+            echo "::endgroup::"
+            report="$(python3 rlx/scripts/patch_result.py "$result")" || failed=$((failed + 1))
+            echo "| $package | $version | $report |" >> "$summary"
+          done < "$versions"
+          if [ "$failed" -gt 0 ]; then
+            echo "::error::Patching failed for $failed app(s), see the summary of the run"
+            exit 1
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: patch-results
+          path: ${{ runner.temp }}/results
+          if-no-files-found: ignore

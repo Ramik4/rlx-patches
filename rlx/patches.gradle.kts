@@ -102,6 +102,7 @@ the<SourceSetContainer>().named("main") {
 // ./gradlew :patches:validateRlxApk -PrlxApk=/absolute/path/youtube.apk [-PrlxExtraPatches="Glass menus"]
 //     [-PrlxOnly=true] [-PrlxApkOutput=/absolute/path/patched-unsigned.apk]
 // With -PrlxOnly=true, only the extra patches (and their dependencies) are applied.
+// Another app: -PrlxPackage=com.instagram.android (or com.twitter.android, com.google.android.apps.youtube.music).
 tasks.register<JavaExec>("validateRlxApk") {
     description = "Applies the default RLX patches to a stock YouTube APK with fingerprint validation"
     group = "verification"
@@ -112,6 +113,7 @@ tasks.register<JavaExec>("validateRlxApk") {
     maxHeapSize = "6g"
     val bundle = tasks.named<Jar>("jar").flatMap { it.archiveFile }
     systemProperty("rlxOnly", providers.gradleProperty("rlxOnly").getOrElse("false"))
+    systemProperty("rlxPackage", providers.gradleProperty("rlxPackage").getOrElse("com.google.android.youtube"))
     doFirst {
         val apk = providers.gradleProperty("rlxApk").orNull
             ?: throw GradleException("validateRlxApk requires -PrlxApk=/absolute/path/youtube.apk")
@@ -125,3 +127,19 @@ tasks.register<JavaExec>("validateRlxApk") {
     }
 }
 
+// The app version to patch for each app of the bundle, as Morphe recommends it (patches/build/rlx/recommended-versions.txt,
+// "<package> <version>" per line), read by the Apps check workflow (.github/workflows/rlx-apps.yml).
+tasks.register<JavaExec>("rlxRecommendedVersions") {
+    description = "Writes the recommended version of each app of the patches file"
+    group = "verification"
+    dependsOn("testClasses", "jar")
+    val sourceSets = project.the<SourceSetContainer>()
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("app.rlx.patches.RlxRecommendedVersionsKt")
+    val bundle = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    val output = layout.buildDirectory.file("rlx/recommended-versions.txt")
+    outputs.file(output)
+    doFirst {
+        setArgs(listOf(bundle.get().asFile.absolutePath, output.get().asFile.absolutePath))
+    }
+}

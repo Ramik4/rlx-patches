@@ -23,6 +23,7 @@ import kotlin.io.path.createTempDirectory
  * Usage: RlxApkValidationKt <patches.mpp> <stock-apk> [extra patch names, comma separated] [unsigned-output]
  *
  * With the system property `rlxOnly=true`, only the extra patches (and their dependencies) are applied.
+ * The system property `rlxPackage` is the package of the app (default: YouTube).
  */
 fun main(arguments: Array<String>) {
     require(arguments.size in 2..4) {
@@ -35,7 +36,7 @@ fun main(arguments: Array<String>) {
     val extra = arguments.getOrNull(2).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     val sdk = System.getenv("ANDROID_HOME") ?: error("ANDROID_HOME is required for SDK verification")
 
-    val packageName = "com.google.android.youtube"
+    val packageName = System.getProperty("rlxPackage", "com.google.android.youtube")
     val only = System.getProperty("rlxOnly", "false").toBooleanStrict()
     val patches = PatchLoader.Jar(setOf(bundle))
     val selected = patches.filter { patch ->
