@@ -42,11 +42,22 @@ extensions.getByName("animalsniffer").withGroovyBuilder {
     "setSourceSets"(listOf(the<SourceSetContainer>()["main"]))
 }
 
-// Piko calls its own patches "Piko"; in RLX they are part of RLX and show its name, as the YouTube
-// patches do. Credits are in NOTICE, README.md and the notices of the patches file.
+// Piko's settings keep Piko's name. The patch version line of its settings shows the Piko version the
+// patches come from (rlx/sources.lock) with the RLX version, which Morphe fills in at patch time:
+// "Patch version: Piko 3.12.0 · RLX 2.6.6" (Instagram, in every language), "Piko 3.12.0 · RLX 2.6.6" (X).
+@Suppress("UNCHECKED_CAST")
+val pikoVersion = ((groovy.json.JsonSlurper().parse(rootProject.file("rlx/sources.lock")) as Map<String, Any>)
+    ["sources"] as Map<String, Map<String, Any>>)["piko"]!!["version"] as String
+val patchVersionString = Regex("""(<string name="piko(_newx)?_patch_version"[^>]*>)(.*?)(?:Piko )?v?%s(.*?</string>)""")
+
 tasks.named<ProcessResources>("processResources") {
+    inputs.property("pikoVersion", pikoVersion)
     filesMatching("addresources/**/*.xml") {
-        filter { line -> line.replace(Regex(">[^<]*<")) { it.value.replace("Piko", "RLX") } }
+        filter { line ->
+            line.replace(patchVersionString) { m ->
+                "${m.groupValues[1]}${m.groupValues[3]}Piko $pikoVersion · RLX %s${m.groupValues[4]}"
+            }
+        }
     }
 }
 

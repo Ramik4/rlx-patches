@@ -119,8 +119,13 @@ jobs:
             echo "::error::The old X patches or Restore Twitter branding are in the bundle"
             exit 1
           fi
-          unzip -p "$mpp" addresources/values/piko-shared/strings.xml | grep -q '>RLX settings<' \
-            || { echo "::error::The Piko settings are not named RLX settings"; exit 1; }
+          # Piko's settings keep its name; the patch version line shows the Piko and RLX versions.
+          unzip -p "$mpp" addresources/values/piko-shared/strings.xml | grep -q '>Piko settings<' \
+            || { echo "::error::The Piko settings are not named Piko settings"; exit 1; }
+          for app in instagram newx; do
+            unzip -p "$mpp" addresources/values/$app/strings.xml | grep -q '_patch_version"[^>]*>[^<]*Piko [0-9][^<]* · RLX %s<' \
+              || { echo "::error::The patch version of $app does not show the Piko and RLX versions"; exit 1; }
+          done
           unzip -p "$mpp" app/rlx/build.properties
 
       - name: Upload patches

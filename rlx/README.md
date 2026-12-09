@@ -385,7 +385,9 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
 - The one patch left out of the bundle, *NewX: Restore Twitter branding* (it needs the resources of
   the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
   stay as imported. All other patches are bundled with Piko's default selection.
-- "Piko" is "RLX" in the strings of the apps, when they are bundled (`apps.gradle.kts`).
+- Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
+  strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
+  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.6*, in every language.
 - The ProGuard rules of Piko's extensions: [`sources/piko/proguard-rules.pro`](sources/piko/proguard-rules.pro).
 - Only the Instagram and NewX patches of Piko are imported, not those of the old X versions.
 
