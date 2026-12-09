@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <set name="action_bar_chat" />
+    <set name="action_bar_chat_buttons"><string>AUDIO_CALL_ICON</string><string>VIDEO_CALL_ICON</string></set>
+    <set name="action_bar_inbox"><string>GHOST_MODE_ICON</string><string>SETTINGS_ICON</string></set>
+    <set name="action_bar_main_feed"><string>CREATE</string><string>NOTIFICATIONS</string></set>
+    <set name="action_bar_user_profile"><string>PROFILE_INFO_ICON</string><string>CREATE</string><string>SETTINGS_ICON</string></set>
+    <boolean name="allow_user_network_certificate" value="false" />
+    <boolean name="amoled_theme" value="false" />
+    <string name="change_like_animation">ARES_LIKE_ACTIVATION</string>
+    <boolean name="comment_copy_button" value="true" />
+    <boolean name="comment_save_media_button" value="true" />
+    <string name="custom_download_path">primary:Download/Instagram</string>
+    <string name="custom_download_tree_uri">content://com.android.externalstorage.documents/tree/primary%3ADownload%2FInstagram</string>
+    <string name="custom_sharing_domain" />
+    <string name="customise_story_ring_size">80</string>
+    <string name="customise_story_timestamp">timeleft</string>
+    <boolean name="dash_audio_aac_lc" value="false" />
+    <boolean name="directly_open_metaconfig" value="false" />
+    <boolean name="disable_ads" value="true" />
+    <boolean name="disable_analytics" value="false" />
+    <boolean name="disable_comments" value="false" />
+    <boolean name="disable_disappearing_messages_gesture" value="false" />
+    <boolean name="disable_discover_people" value="true" />
+    <boolean name="disable_double_tap_like_comment" value="false" />
+    <boolean name="disable_double_tap_like_message" value="false" />
+    <boolean name="disable_double_tap_like_post" value="false" />
+    <boolean name="disable_double_tap_like_reel" value="false" />
+    <boolean name="disable_explore" value="false" />
+    <boolean name="disable_highlights" value="false" />
+    <boolean name="disable_reels_scrolling" value="false" />
+    <boolean name="disable_screenshot_detection" value="false" />
+    <boolean name="disable_stories" value="false" />
+    <boolean name="disable_story_flipping" value="true" />
+    <boolean name="disable_story_swipe_up_reply" value="false" />
+    <boolean name="disable_swipe_to_create" value="true" />
+    <boolean name="disable_typing_status" value="false" />
+    <boolean name="disable_video_autoplay" value="false" />
+    <string name="download_conflict_policy">rename</string>
+    <string name="download_file_name_template">{username}_{media_id}_{variant_suffix}</string>
+    <boolean name="download_username_folder" value="false" />
+    <boolean name="download_with_external_downloader" value="true" />
+    <boolean name="embed_download_metadata" value="true" />
+    <boolean name="enable_developer_options" value="true" />
+    <boolean name="enable_direct_download" value="true" />
+    <boolean name="enable_download" value="true" />
+    <boolean name="enable_employee_options" value="false" />
+    <boolean name="enable_mark_chat_as_read" value="true" />
+    <boolean name="enable_more_option_on_post" value="true" />
+    <boolean name="enable_whitehat_settings" value="false" />
+    <boolean name="ephemeral_media_caption" value="false" />
+    <string name="external_downloader_package_name">com.rl.ytindr</string>
+    <boolean name="feed_download_button" value="true" />
+    <string name="filter_story_max_story_items">9999</string>
+    <string name="filter_story_min_story_items">1</string>
+    <boolean name="focus_lock_sel_disable_comments" value="false" />
+    <boolean name="focus_lock_sel_disable_double_tap_like_comment" value="false" />
+    <boolean name="focus_lock_sel_disable_double_tap_like_message" value="false" />
+    <boolean name="focus_lock_sel_disable_double_tap_like_post" value="false" />
+    <boolean name="focus_lock_sel_disable_double_tap_like_reel" value="false" />
+    <boolean name="focus_lock_sel_disable_explore" value="false" />
+    <boolean name="focus_lock_sel_disable_highlights" value="false" />
+    <boolean name="focus_lock_sel_disable_reels_scrolling" value="false" />
+    <boolean name="focus_lock_sel_disable_stories" value="false" />
+    <boolean name="focus_lock_sel_disable_swipe_to_create" value="false" />
+    <boolean name="focus_lock_sel_hide_group_creation_button_on_sharesheet" value="false" />
+    <boolean name="focus_lock_sel_hide_hidden_requests" value="false" />
+    <boolean name="focus_lock_sel_hide_notes_tray" value="false" />
+    <boolean name="focus_lock_sel_hide_reels_follow_button" value="false" />
+    <boolean name="focus_lock_sel_hide_stories_tray" value="false" />
+    <boolean name="focus_lock_sel_limit_following_feed" value="false" />
+    <boolean name="focus_lock_sel_navigation_reels_tab" value="false" />
+    <boolean name="follow_back_color_indicator" value="false" />
+    <boolean name="follow_back_indicator" value="true" />
+    <boolean name="follow_list_non_follower_badge" value="true" />
+    <boolean name="ghost_mode_quick_toggle" value="false" />
+    <boolean name="hidden_chats" value="false" />
+    <boolean name="hidden_chats_mute" value="true" />
+    <string name="hidden_chats_taps">3</string>
+    <boolean name="hide_feed_posts" value="false" />
+    <boolean name="hide_group_creation_button_on_sharesheet" value="false" />
+    <boolean name="hide_hidden_requests" value="false" />
+    <boolean name="hide_likes" value="false" />
+    <boolean name="hide_navigation_create" value="false" />
+    <boolean name="hide_navigation_direct" value="false" />
+    <boolean name="hide_navigation_feed" value="false" />
+    <boolean name="hide_navigation_profile" value="false" />
+    <boolean name="hide_navigation_reels" value="false" />
+    <boolean name="hide_navigation_search" value="false" />
+    <boolean name="hide_notes_tray" value="false" />
+    <boolean name="hide_reels_comment_bar" value="false" />
+    <boolean name="hide_reels_follow_button" value="false" />
+    <boolean name="hide_reshare_button" value="false" />
+    <boolean name="hide_save_buttons" value="false" />
+    <boolean name="hide_share_button" value="false" />
+    <boolean name="hide_stories_tray" value="false" />
+    <boolean name="hide_story_follow_button" value="false" />
+    <boolean name="hide_suggested_content" value="false" />
+    <boolean name="improve_image_viewing" value="false" />
+    <boolean name="inbox_lock" value="false" />
+    <boolean name="inbox_lock_notifications" value="false" />
+    <string name="instagram_theme_mode">2</string>
+    <boolean name="instants_download" value="true" />
+    <boolean name="limit_following_feed" value="false" />
+    <boolean name="loop_story" value="true" />
+    <boolean name="mark_as_read_after_reply" value="false" />
+    <boolean name="material_you_theme" value="false" />
+    <boolean name="more_profile_options_action_bar_toggle" value="true" />
+    <string name="navigation_tabs">v2|home:1,reels:1,search:1,messages:1,profile:1,notifications:0,create:0|home</string>
+    <boolean name="open_links_externally" value="true" />
+    <boolean name="pause_reels_watch_history" value="false" />
+    <boolean name="piko_debug" value="false" />
+    <boolean name="piko_settings_on_action_bar" value="true" />
+    <boolean name="prefer_dash_format" value="true" />
+    <boolean name="remove_build_expire_popup" value="true" />
+    <boolean name="remove_empty_bottom_space" value="true" />
+    <boolean name="resume_reels_after_scrolling" value="true" />
+    <boolean name="sanitize_share_links" value="true" />
+    <boolean name="save_deleted_messages" value="true" />
+    <boolean name="send_keyboard_gifs" value="true" />
+    <boolean name="show_profile_threads" value="false" />
+    <boolean name="stories_audio_autoplay" value="true" />
+    <boolean name="turn_on_all_ghost_modes" value="false" />
+    <boolean name="unlimited_replays" value="true" />
+    <boolean name="unlock_plus_benefits" value="false" />
+    <boolean name="view_dm_anonymously" value="false" />
+    <boolean name="view_live_anonymously" value="true" />
+    <boolean name="view_stories_anonymously" value="true" />
+    <boolean name="view_story_mentions" value="true" />
+</map>
