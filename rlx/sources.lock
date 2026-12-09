@@ -1,0 +1,49 @@
+{
+  "note": "Patches sources imported into RLX by rlx/scripts/import_source.py. The build checks the Morphe patcher versions (rlx/sources.gradle.kts).",
+  "sources": {
+    "morphe-bytecode": {
+      "repository": "https://github.com/crimera/morphe-bytecode",
+      "license": "GPL-3.0",
+      "kind": "library",
+      "usedBy": "piko",
+      "ref": "v0.1.5",
+      "commit": "bd967b6553e557e6940206f1d72f453387e55a31",
+      "version": "0.1.5",
+      "morphePatcher": "2.3.0",
+      "morphePatchesLibrary": "2.2.0-dev.4",
+      "imported": "794b5029acf4b24262ee84a5f7c26751283ec36d",
+      "importedAt": "2026-12-08"
+    },
+    "piko-patches-library": {
+      "repository": "https://github.com/crimera/piko-patches-library",
+      "license": "GPL-3.0",
+      "kind": "library",
+      "usedBy": "piko",
+      "ref": "v0.11.0-dev.1",
+      "replaceText": "rlx/sources/replace-piko.txt",
+      "commit": "9738a181ede492bfdbb9fa45033999bd1a10f4aa",
+      "version": "0.11.0-dev.1",
+      "morphePatcher": "2.4.0",
+      "morphePatchesLibrary": "2.2.0-dev.4",
+      "imported": "cc3161181f6c9591dcceb53f9007096c3d67c463",
+      "importedAt": "2026-12-08"
+    },
+    "piko": {
+      "repository": "https://github.com/crimera/piko",
+      "license": "GPL-3.0",
+      "kind": "app",
+      "apps": [
+        "instagram",
+        "x"
+      ],
+      "ref": "v3.12.0",
+      "replaceText": "rlx/sources/replace-piko.txt",
+      "commit": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
+      "version": "3.12.0",
+      "morphePatcher": "2.8.2",
+      "morphePatchesLibrary": "2.3.3",
+      "imported": "50b3339821e61e8233cbd891b58af77e41a08c9d",
+      "importedAt": "2026-12-08"
+    }
+  }
+}

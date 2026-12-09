@@ -80,6 +80,8 @@ RLX changes as few Morphe files as possible, so merges stay clean.
   `values/rlx-music/`: Morphe strings and arrays that RLX replaces (settings names, app names).
 - `patches/src/main/resources/rlx/`: RLX resources copied into the apps.
 - `extensions/*/src/main/java/app/rlx/`: RLX extension code (`app.rlx.extension`).
+- `apps/`, `extensions/{instagram,newx,piko-shared}/`, `rlx/sources/`: imported sources, see
+  [Imported sources](#imported-sources).
 
 Hooks in Morphe files, each marked with an `RLX` comment:
 
@@ -87,7 +89,7 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | --- | --- |
 | `build.gradle.kts` | applies `rlx/rlx.gradle.kts` (version) |
 | `patches/build.gradle.kts` | applies `rlx/patches.gradle.kts`; bundle name and description |
-| `settings.gradle.kts` | root project name |
+| `settings.gradle.kts` | root project name; applies `rlx/settings.gradle.kts` (imported sources) |
 | `extensions/proguard-rules.pro` | keeps `app.rlx.**` |
 | `patches/.../shared/layout/branding/BaseCustomBrandingPatch.kt` | default app icon RLX red (`RLX_DEFAULT_ICON_STYLE`) |
 | `patches/.../shared/layout/branding/BaseCustomBrandingPatch.kt` | patch option "App icon" with the RLX icons in place of the Morphe icons (`RlxPatchOptions.kt`) |
@@ -337,6 +339,90 @@ not merged yet). Maintained here as RLX code (`QuickDownloadMenu`, `QuickDownloa
 - The new strings are in `addresources/values*/rlx/` (YouTube Music only: `rlx-music/`).
 - Once Morphe merges the pull request, delete the RLX classes and hooks and keep Morphe's.
 
+## Imported sources
+
+Patches of other projects are imported with their history and authors, and built into the same
+patches file. [`sources.lock`](sources.lock) lists them with their repository, ref, commit and the
+Morphe patcher and library versions they build with.
+
+| Source | What RLX builds from it | Where |
+| --- | --- | --- |
+| [Piko](https://github.com/crimera/piko) | Instagram and X (NewX) patches and extensions | `apps/instagram`, `apps/x`, `extensions/instagram`, `extensions/newx`, `extensions/piko-shared` |
+| [piko-patches-library](https://github.com/crimera/piko-patches-library) | Piko's settings DSL and helpers, its in-app settings library | `apps/piko-common`, `extensions/piko-shared/extension-library` |
+| [morphe-bytecode](https://github.com/crimera/morphe-bytecode) | Piko's bytecode helpers | `apps/piko-common` |
+
+### Import and sync
+
+```sh
+pip install git-filter-repo
+rlx/scripts/import_source.py piko --ref v3.13.0 --trailer "Co-Authored-By: ..."
+```
+
+[`scripts/import_source.py`](scripts/import_source.py) clones the source at the ref, keeps only
+the paths of `sources/<name>/paths.txt` and moves them where RLX builds them (git filter-repo),
+applies the text rules of [`sources/replace-piko.txt`](sources/replace-piko.txt), merges the rewritten
+history and records the source in the lock. The same upstream history gives the same commits, so a
+sync merges only the new upstream commits. Sync piko-patches-library and morphe-bytecode to the
+versions the new Piko release uses (its `gradle/libs.versions.toml` and `patches/build.gradle.kts`).
+Changing `paths.txt` or the replace rules rewrites the whole imported history: only when needed.
+
+The renames keep the sources out of the names Morphe and RLX use:
+
+- Piko's shared extension `extensions/shared` and strings `addresources/*/shared` are `piko-shared`.
+- Piko's copy of Morphe's `addResources` patch moves from `app.morphe.patches.all.misc.resources`
+  (where RLX has Morphe's) to `app.crimera.patches.resources`.
+- piko-extension-library is built from source (`:extensions:piko-shared:extension-library`) instead
+  of the package of GitHub Packages.
+
+The upstream build files of the patches are not imported: `apps/*/build.gradle.kts` and
+[`apps.gradle.kts`](apps.gradle.kts) build them, [`settings.gradle.kts`](settings.gradle.kts) includes
+them and adds the libraries of the imported extensions to the version catalog, and
+[`patches.gradle.kts`](patches.gradle.kts) bundles them with the notices of the sources
+(`notices/<source>/` in the patches file).
+
+RLX changes to the imported sources, kept small so syncs do not conflict:
+
+- The one patch left out of the bundle, *NewX: Restore Twitter branding* (it needs the resources of
+  the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
+  stay as imported. All other patches are bundled with Piko's default selection.
+- *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
+- Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
+  strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
+  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.6*, in every language.
+- The ProGuard rules of Piko's extensions: [`sources/piko/proguard-rules.pro`](sources/piko/proguard-rules.pro).
+- Only the Instagram and NewX patches of Piko are imported, not those of the old X versions.
+
+### Patcher versions
+
+A patches file is built with one Morphe patcher. Before the patches are compiled,
+[`sources.gradle.kts`](sources.gradle.kts) checks the versions of the lock against
+`gradle/libs.versions.toml`: an app source must have the same major and minor version as RLX, a
+library the same major version and not a newer one. Otherwise the build stops with the list; sync the
+source or merge the Morphe release first. `-PrlxSkipSourcesCheck=true` only warns, for trying out a
+new patcher.
+
+### Adding a source
+
+For the patches of one app from another bundle: an entry in `sources.lock`, `sources/<name>/paths.txt`
+(and replace rules if names collide), a project in `apps/` included in `settings.gradle.kts` and
+bundled in `patches.gradle.kts`, then `rlx/scripts/import_source.py <name>`. Names to check for
+collisions: extension names (`extensions/<name>.mpe`), `addresources/*/<name>` folders, and classes
+in `app.morphe.*` that are not the same as Morphe's.
+
+### Testing the apps
+
+- `./gradlew :patches:validateRlxApk -PrlxApk=/absolute/path/app.apk -PrlxPackage=com.instagram.android`
+  patches an APK of any app of the bundle with fingerprint validation (`-PrlxPackage` defaults to YouTube).
+- `./gradlew :patches:rlxRecommendedVersions` writes the version of each app to patch
+  (`patches/build/rlx/recommended-versions.txt`).
+- The **Apps check** workflow (`.github/workflows/rlx-apps.yml`) builds the bundle and patches the
+  recommended version of each app with Morphe CLI (`--validate`), and lists the patches that fail
+  (broken fingerprints) in the summary of the run. The stock APKs are assets of the draft release
+  `source` of the repository that builds the app (`Ramik4/insta-piko`, `Ramik4/x-piko`,
+  `Ramik4/yt-morphe`, `Ramik4/yt-music-morphe`), `.apkm` bundles or `.apk`, found by their version; other apps use the draft release `apks` of this
+  repository. Reading the drafts of another repository needs the secret `APPS_TOKEN` (a fine-grained
+  token with "Contents: Read and write" on those repositories). Apps without their APK are skipped.
+
 ## Versioning
 
 `gradle.properties` keeps Morphe's own version, which is the Morphe base version. The RLX
@@ -361,7 +447,8 @@ python3 -m unittest discover -s rlx/scripts
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `rlx-build.yml` | every push and pull request | builds the bundle and checks its RLX parts |
+| `rlx-build.yml` | every push and pull request | builds the bundle and checks its RLX parts and imported sources |
+| `rlx-apps.yml` | pushes that change the imported sources, or by hand | patches the recommended version of every app with Morphe CLI and reports the failing patches, see [Testing the apps](#testing-the-apps) |
 | `rlx-sync.yml` | every 6 hours, or by hand | mirrors Morphe's `dev` to `upstream`, merges a new Morphe release into `main` with `merge_upstream.sh`, builds it and pushes it; started by hand it can also start a draft release |
 | `rlx-release.yml` | by hand | releases the version of `rlx.properties` as `vX.Y.Z` with the `.mpp` file, then updates `patches-bundle.json` and `patches-list.json` on `main` |
 

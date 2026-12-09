@@ -163,6 +163,9 @@ internal object AlbumCardsFingerprint : Fingerprint(
     )
 )
 
+/**
+ * 21.48 and older.
+ */
 internal object CrowdfundingBoxFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     filters = listOf(
@@ -220,6 +223,9 @@ internal object EngagementPanelEdgeToEdgeFeatureFlagFingerprint : Fingerprint(
     )
 )
 
+/**
+ * 20.31 - 21.48.
+ */
 internal object FilterBarHeightFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     filters = listOf(
@@ -235,6 +241,9 @@ internal object FilterBarHeightFingerprint : Fingerprint(
     )
 )
 
+/**
+ * 20.30 and older, and 21.49+.
+ */
 internal object FilterBarHeightLegacyFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     filters = listOf(
@@ -607,7 +616,11 @@ internal object ActionBarMenuBuilderFingerprint : Fingerprint(
     )
 )
 
-// 21.25+
+/**
+ * 21.25+
+ *
+ * Tab builder of a tabs bar, which builds the tab with the tab position of the bar.
+ */
 internal object ChannelTabBuilderFingerprint : Fingerprint(
     isStatic = false,
     returnType = "Landroid/view/View;",
@@ -619,10 +632,17 @@ internal object ChannelTabBuilderFingerprint : Fingerprint(
         "Z"
     ),
     filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
+        methodCall(
             definingClass = "this",
-            type = "Lcom/google/android/libraries/youtube/rendering/ui/tabs/DefaultTabsBar;",
+            returnType = "Landroid/view/View;",
+            parameters = listOf(
+                "Ljava/lang/CharSequence;",
+                "Ljava/lang/CharSequence;",
+                "Z",
+                "L",
+                "I",
+                "Z"
+            )
         )
     )
 )
@@ -819,6 +839,19 @@ internal object InlineExtraButtonsContainerFingerprint : Fingerprint(
     parameters = listOf(),
     filters = listOf(
         resourceLiteral(ResourceType.ID, "inline_extra_buttons_container"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            name = "findViewById"
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately())
+    )
+)
+
+internal object LiveChatHeartButtonContainerFingerprint : Fingerprint(
+    returnType = "Landroid/view/ViewGroup;",
+    parameters = listOf(),
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "lwe_heart_button_container"),
         methodCall(
             opcode = Opcode.INVOKE_VIRTUAL,
             name = "findViewById"

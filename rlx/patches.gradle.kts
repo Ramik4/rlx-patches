@@ -18,6 +18,33 @@ the<SourceSetContainer>().named("main") {
     }
 }
 
+// Patches of the imported sources (apps/*, rlx/sources.lock): Instagram and X from Piko. Their classes
+// and resources are bundled into the patches file; the check of their Morphe versions runs first.
+apply(from = rootProject.file("rlx/sources.gradle.kts"))
+
+dependencies {
+    "runtimeOnly"(project(":apps:instagram"))
+    "runtimeOnly"(project(":apps:x"))
+}
+
+// The licences and notices of the imported sources travel with the patches file (their section 7b
+// notices must be in every distribution): notices/<source>/LICENSE and NOTICE.
+val rlxSourceNotices = tasks.register<Sync>("rlxSourceNotices") {
+    description = "Bundles the licences and notices of the imported sources"
+    from(rootProject.file("rlx/sources")) {
+        include("*/LICENSE", "*/NOTICE")
+    }
+    into(layout.buildDirectory.dir("generated/rlx-notices/notices"))
+}
+
+the<SourceSetContainer>().named("main") {
+    resources.srcDir(rlxSourceNotices.map { it.destinationDir.parentFile })
+}
+
+tasks.named("buildAndroid") {
+    dependsOn(":apps:instagram:animalsnifferMain", ":apps:x:animalsnifferMain", ":apps:piko-common:animalsnifferMain")
+}
+
 // The extensions are added to the resources by the Morphe Gradle plugin; the patches file is
 // the jar (.mpp), so filter it there too.
 tasks.withType<Jar>().configureEach {
@@ -75,6 +102,7 @@ the<SourceSetContainer>().named("main") {
 // ./gradlew :patches:validateRlxApk -PrlxApk=/absolute/path/youtube.apk [-PrlxExtraPatches="Glass menus"]
 //     [-PrlxOnly=true] [-PrlxApkOutput=/absolute/path/patched-unsigned.apk]
 // With -PrlxOnly=true, only the extra patches (and their dependencies) are applied.
+// Another app: -PrlxPackage=com.instagram.android (or com.twitter.android, com.google.android.apps.youtube.music).
 tasks.register<JavaExec>("validateRlxApk") {
     description = "Applies the default RLX patches to a stock YouTube APK with fingerprint validation"
     group = "verification"
@@ -85,6 +113,7 @@ tasks.register<JavaExec>("validateRlxApk") {
     maxHeapSize = "6g"
     val bundle = tasks.named<Jar>("jar").flatMap { it.archiveFile }
     systemProperty("rlxOnly", providers.gradleProperty("rlxOnly").getOrElse("false"))
+    systemProperty("rlxPackage", providers.gradleProperty("rlxPackage").getOrElse("com.google.android.youtube"))
     doFirst {
         val apk = providers.gradleProperty("rlxApk").orNull
             ?: throw GradleException("validateRlxApk requires -PrlxApk=/absolute/path/youtube.apk")
@@ -95,5 +124,22 @@ tasks.register<JavaExec>("validateRlxApk") {
                 providers.gradleProperty("rlxExtraPatches").getOrElse(""),
             ) + listOfNotNull(providers.gradleProperty("rlxApkOutput").orNull)
         )
+    }
+}
+
+// The app version to patch for each app of the bundle, as Morphe recommends it (patches/build/rlx/recommended-versions.txt,
+// "<package> <version>" per line), read by the Apps check workflow (.github/workflows/rlx-apps.yml).
+tasks.register<JavaExec>("rlxRecommendedVersions") {
+    description = "Writes the recommended version of each app of the patches file"
+    group = "verification"
+    dependsOn("testClasses", "jar")
+    val sourceSets = project.the<SourceSetContainer>()
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("app.rlx.patches.RlxRecommendedVersionsKt")
+    val bundle = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    val output = layout.buildDirectory.file("rlx/recommended-versions.txt")
+    outputs.file(output)
+    doFirst {
+        setArgs(listOf(bundle.get().asFile.absolutePath, output.get().asFile.absolutePath))
     }
 }

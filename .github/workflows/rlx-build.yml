@@ -104,6 +104,28 @@ jobs:
             || { echo "::error::Missing in the bundle: strings of the quick download menu"; exit 1; }
           unzip -p "$mpp" addresources/values/rlx-music/strings.xml | grep -q 'morphe_external_downloader_quick_menu_title' \
             || { echo "::error::Missing in the bundle: YouTube Music strings of the quick download menu"; exit 1; }
+          # Imported sources (rlx/sources.lock): Piko's Instagram and X patches, extensions, strings and notices.
+          for entry in extensions/instagram.mpe extensions/newx.mpe extensions/piko-shared.mpe extensions/shared.mpe \
+                       addresources/values/instagram/strings.xml addresources/values/newx/strings.xml \
+                       addresources/values/piko-shared/strings.xml \
+                       notices/piko/NOTICE notices/piko/LICENSE notices/piko-patches-library/NOTICE \
+                       notices/morphe-bytecode/NOTICE; do
+            unzip -l "$mpp" | grep -q " $entry$" || { echo "::error::Missing in the bundle: $entry"; exit 1; }
+          done
+          for class in app/crimera/patches/instagram/ app/crimera/patches/newx/ app/crimera/patches/resources/AddResourcesPatchKt; do
+            unzip -l "$mpp" | grep -q " $class" || { echo "::error::Missing in the bundle: $class"; exit 1; }
+          done
+          if unzip -l "$mpp" | grep -E 'app/crimera/patches/twitter/|newx/misc/bringbacktwitter/'; then
+            echo "::error::The old X patches or Restore Twitter branding are in the bundle"
+            exit 1
+          fi
+          # Piko's settings keep its name; the patch version line shows the Piko and RLX versions.
+          unzip -p "$mpp" addresources/values/piko-shared/strings.xml | grep -q '>Piko settings<' \
+            || { echo "::error::The Piko settings are not named Piko settings"; exit 1; }
+          for app in instagram newx; do
+            unzip -p "$mpp" addresources/values/$app/strings.xml | grep -q '_patch_version"[^>]*>[^<]*Piko [0-9][^<]* · RLX %s<' \
+              || { echo "::error::The patch version of $app does not show the Piko and RLX versions"; exit 1; }
+          done
           unzip -p "$mpp" app/rlx/build.properties
 
       - name: Upload patches

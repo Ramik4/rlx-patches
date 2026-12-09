@@ -27,6 +27,8 @@ import app.morphe.patcher.util.addFreeRegisters
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addMethod
 import app.morphe.patcher.util.addPatchInterface
+import app.morphe.patcher.util.cloneParameters
+import app.morphe.patcher.util.findInstructionIndicesReversedOrThrow
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.registersUsed
@@ -41,14 +43,15 @@ import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPrefer
 import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.youtube.layout.hide.general.MoreCommentsIconFingerprint
-import app.morphe.patches.youtube.layout.hide.shorts.ShortsBottomBarContainerFingerprint
+import app.morphe.patches.youtube.layout.hide.shorts.ShortsPlayerViewCreatedFingerprint
 import app.morphe.patches.youtube.misc.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.misc.contexthook.Endpoint
 import app.morphe.patches.youtube.misc.contexthook.addOSNameHook
 import app.morphe.patches.youtube.misc.contexthook.clientContextHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
-import app.morphe.patches.youtube.misc.fix.padding.BrowseListBottomPaddingFingerprint
+import app.morphe.patches.youtube.misc.fix.padding.SearchResultsListBottomPaddingFingerprint
 import app.morphe.patches.youtube.misc.navigation.PivotBarDispatchTouchEventFingerprint
+import app.morphe.patches.youtube.misc.navigation.SearchResultsFragmentOnCreateViewFingerprint
 import app.morphe.patches.youtube.misc.navigation.SetEnumMapFingerprint
 import app.morphe.patches.youtube.misc.navigation.addBottomBarContainerHook
 import app.morphe.patches.youtube.misc.navigation.hookNavigationButtonCreated
@@ -254,8 +257,7 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_swap_create_with_notifications_button", summary = true),
             SwitchPreference("morphe_hide_navigation_bar"),
             SwitchPreference("morphe_narrow_navigation_buttons", summary = true),
-            SwitchPreference("morphe_hide_navigation_button_labels"),
-            SwitchPreference("morphe_disable_icon_only_navigation_buttons", summary = true)
+            SwitchPreference("morphe_hide_navigation_button_labels")
         )
 
         if (is_21_35_or_greater) {
@@ -536,13 +538,12 @@ val navigationBarPatch = patch(
         // below it while it is shown.
         addBottomBarContainerHook("$EXTENSION_CLASS->watchSlimStatusBar(Landroid/view/View;)V")
 
-        // When a browse page is laid out behind the navigation bar, its list is set to draw into
+        // When the search results page is laid out behind the navigation bar, its list is set to draw into
         // its padding, and the padding is set later, once the window insets are known. If the list
         // is refreshed in between, as when coming back from the Shorts player, it's set to clip to
         // its padding again, so the bottom padding is left as an empty band between the feed and
         // the navigation bar. The list is set to draw into its padding again with the padding.
-        BrowseListBottomPaddingFingerprint.apply {
-            clearMatch()
+        SearchResultsListBottomPaddingFingerprint(SearchResultsFragmentOnCreateViewFingerprint.originalClassDef.type).apply {
             method.apply {
                 val index = instructionMatches.last().index
                 val listRegister = getInstruction<FiveRegisterInstruction>(index).registerC
@@ -562,13 +563,39 @@ val navigationBarPatch = patch(
             }
         }
 
+        // https://github.com/MorpheApp/morphe-patches/issues/5911
+        // On a page with two panes, such as the subscriptions on a tablet, the pane on the side is given
+        // the room for the navigation bar as bottom padding, so its list ends above the bar, and the room
+        // beside the bar is left empty. The room is given to the list instead, which draws into its padding,
+        // as the feed beside it. The pane is given no bottom padding when it is moved above the feed,
+        // so every padding of the pane set here is handed to the extension.
+        if (is_21_30_or_greater) {
+            SidePaneBottomPaddingFingerprint.method.apply {
+                findInstructionIndicesReversedOrThrow(
+                    methodCall(definingClass = "Landroid/widget/FrameLayout;", name = "setPadding")
+                ).forEach { index ->
+                    val instruction = getInstruction<FiveRegisterInstruction>(index)
+                    val paneRegister = instruction.registerC
+                    val bottomPaddingRegister = instruction.registerG
+
+                    addInstructions(
+                        index,
+                        """
+                            invoke-static { v$paneRegister, v$bottomPaddingRegister }, $EXTENSION_CLASS->getSidePaneBottomPadding(Landroid/view/View;I)I
+                            move-result v$bottomPaddingRegister
+                        """
+                    )
+                }
+            }
+        }
+
         // endregion
 
         // With the translucent navigation bar, the navigation bar makes room for the system
         // navigation buttons. If the navigation bar is hidden in the Shorts player, nothing makes
         // that room, so the Shorts player makes it itself. The first parameter is the layout
         // of the Shorts player fragment.
-        ShortsBottomBarContainerFingerprint.method.apply {
+        ShortsPlayerViewCreatedFingerprint.method.apply {
             addInstruction(
                 0,
                 "invoke-static { p1 }, $EXTENSION_CLASS->setShortsPlayerBottomInset(Landroid/view/View;)V"
@@ -577,14 +604,21 @@ val navigationBarPatch = patch(
             // The height of the navigation bar is passed to the object that reserves that room below
             // the Shorts player, right after the view. Other patches can change the height after
             // it's read, so the room is replaced where it's passed.
-            val getHeightIndex = indexOfFirstInstructionOrThrow(methodCall(name = "getHeight"))
-            val reserveRoomIndex = indexOfFirstInstructionOrThrow(getHeightIndex, Opcode.INVOKE_DIRECT_RANGE)
+            // The index of the height parameter, or null if the method has no view and height parameters.
+            fun MethodReference.heightParameterIndex(): Int? {
+                val parameterTypes = parameterTypes.map { it.toString() }
+                return parameterTypes.indices.firstOrNull { index ->
+                    parameterTypes[index] == "Landroid/view/View;" && parameterTypes.getOrNull(index + 1) == "I"
+                }?.plus(1)
+            }
+
+            val reserveRoomIndex = indexOfFirstInstructionOrThrow {
+                opcode == Opcode.INVOKE_DIRECT_RANGE &&
+                        getReference<MethodReference>()!!.heightParameterIndex() != null
+            }
             val reserveRoomInstruction = getInstruction<RegisterRangeInstruction>(reserveRoomIndex)
-            val parameterTypes = reserveRoomInstruction.getReference<MethodReference>()!!
-                .parameterTypes.map { it.toString() }
-            val heightParameterIndex = parameterTypes.indices.first { index ->
-                parameterTypes[index] == "Landroid/view/View;" && parameterTypes.getOrNull(index + 1) == "I"
-            } + 1
+            val heightParameterIndex = reserveRoomInstruction.getReference<MethodReference>()!!
+                .heightParameterIndex()!!
             // The first register is the instance.
             val heightRegister = reserveRoomInstruction.startRegister + 1 + heightParameterIndex
 
@@ -1061,7 +1095,9 @@ val navigationBarPatch = patch(
                 getButtonMethod
             )
 
-            castButtonSelection.method.apply {
+            // The method returns the button in the register of its first parameter,
+            // so the parameters are cloned to keep the provider of the Cast button in p0.
+            castButtonSelection.method.cloneParameters().apply {
                 instructions.withIndex()
                     .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
                     .map { (index, _) -> index }

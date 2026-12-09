@@ -174,6 +174,7 @@ public class ExternalDownloadButton {
 
             mainLayout.addView(createItem(context,
                     "morphe_external_downloader_quick_video",
+                    "morphe_external_downloader_quick_video_bold",
                     str("morphe_external_downloader_quick_video"),
                     showQuality ? str("morphe_external_downloader_quick_video_quality") : null,
                     () -> {
@@ -182,6 +183,7 @@ public class ExternalDownloadButton {
                     }));
             mainLayout.addView(createItem(context,
                     "morphe_external_downloader_quick_audio",
+                    "morphe_external_downloader_quick_audio_bold",
                     str("morphe_external_downloader_quick_audio"),
                     showQuality ? str("morphe_external_downloader_quick_audio_quality") : null,
                     () -> {
@@ -197,7 +199,9 @@ public class ExternalDownloadButton {
             mainLayout.addView(divider, dividerParams);
 
             mainLayout.addView(createItem(context,
-                    "morphe_settings_screen_player",
+                    // Icons of the app, the same as the Player screen of the settings.
+                    "yt_outline_play_arrow_vd_theme_24",
+                    "yt_outline_experimental_play_vd_theme_24",
                     str("morphe_external_downloader_quick_options"),
                     null,
                     () -> {
@@ -231,7 +235,7 @@ public class ExternalDownloadButton {
         }
     }
 
-    private static View createItem(Context context, String iconName, String title,
+    private static View createItem(Context context, String iconName, String iconBoldName, String title,
                                    @Nullable String detail, Runnable onClick) {
         final int foregroundColor = ThemeUtils.getAppForegroundColor();
 
@@ -248,7 +252,7 @@ public class ExternalDownloadButton {
                 new ColorDrawable(0xFFFFFFFF)));
         row.setOnClickListener(v -> onClick.run());
 
-        Drawable icon = getIcon(context, iconName);
+        Drawable icon = getIcon(context, iconName, iconBoldName);
         if (icon != null) {
             icon.setTint(foregroundColor);
             ImageView iconView = new ImageView(context);
@@ -281,8 +285,8 @@ public class ExternalDownloadButton {
     }
 
     @Nullable
-    private static Drawable getIcon(Context context, String baseName) {
-        final String name = Utils.appIsUsingBoldIcons() ? baseName + "_bold" : baseName;
+    private static Drawable getIcon(Context context, String iconName, String iconBoldName) {
+        final String name = Utils.appIsUsingBoldIcons() ? iconBoldName : iconName;
         try {
             final int id = ResourceUtils.getDrawableIdentifier(name);
             if (id == 0) return null;

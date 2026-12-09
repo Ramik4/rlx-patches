@@ -4,7 +4,8 @@
 
 # RLX Patches
 
-Morphe patches + voice over translation + extra features for YouTube and YouTube Music.
+Morphe patches + voice over translation + extra features for YouTube and YouTube Music,
+and Piko patches for Instagram and X.
 
 [![Latest release](https://img.shields.io/github/v/release/Ramik4/rlx-patches?label=Release&sort=semver&style=for-the-badge&color=FF0040)](https://github.com/Ramik4/rlx-patches/releases/latest)
 
@@ -14,8 +15,9 @@ Morphe patches + voice over translation + extra features for YouTube and YouTube
 
 ## About
 
-RLX Patches is one patch bundle for **YouTube** and **YouTube Music**. It contains every
-patch of [Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
+RLX Patches is one patch bundle for **YouTube**, **YouTube Music**, **Instagram** and **X**. For
+YouTube and YouTube Music it contains every patch of
+[Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
 
 - **Voice over translation (Yandex)**, built in: a player button that plays a Yandex voice-over
   translation of the video (YouTube). Settings are in *Video → Audio → Voice over translation*, next to
@@ -42,14 +44,24 @@ patch of [Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
   new RLX releases, release notes, links and credits.
 - No notice on the first start of an app version newer than the recommended one.
 
-RLX is an independent project. It is not affiliated with, or endorsed by, Morphe, Google or
-YouTube.
+For **Instagram** and **X**, it contains the patches of [Piko](https://github.com/crimera/piko):
+
+- **Instagram**: all Piko patches, selected by default as in Piko.
+- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko (and *Hide
+  post dividers*), except *Restore Twitter branding*. The patches of the old X versions are not included.
+- Settings are in the app's settings under **Piko settings** (Piko's own settings screens); the patch
+  version there shows the Piko version and the RLX version, such as *Piko 3.12.0 · RLX 2.6.6*.
+
+Morphe Manager shows the supported version of each app.
+
+RLX is an independent project. It is not affiliated with, or endorsed by, Morphe, Piko, Google,
+YouTube, Instagram, Meta or X.
 
 ## Install
 
 1. <a href="https://morphe.software/add-source?github=Ramik4/rlx-patches&name=RLX%20Patches">Add this RLX Patches</a> repository as a patch source with the link above, or add
    `https://github.com/Ramik4/rlx-patches` under **Sources → + → Remote**.
-2. Patch YouTube or YouTube Music with the **RLX Patches** source. Morphe Manager shows the
+2. Patch YouTube, YouTube Music, Instagram or X with the **RLX Patches** source. Morphe Manager shows the
    supported app versions and lets you know when a new RLX release is out.
 
 Releases are signed with the RLX key; Morphe Manager refuses a file that was changed after it
@@ -66,9 +78,11 @@ was published.
 | [MarcaDian](https://github.com/MarcaDian) | Voice over translation |
 | [sashade8](https://github.com/sashade8-ship-it) | Voice over translation (Yandex), [YaVoT](https://github.com/sashade8-ship-it/morphe-patches-yavot) |
 | [lavinhoque33](https://github.com/lavinhoque33) | Save to device |
+| [Piko](https://github.com/crimera/piko) by [crimera](https://github.com/crimera), [swakwork](https://github.com/swakwork) and contributors | Instagram and X patches, with [piko-patches-library](https://github.com/crimera/piko-patches-library) and [morphe-bytecode](https://github.com/crimera/morphe-bytecode) |
 | [Ramik4](https://github.com/Ramik4) | RLX Patches development, design and extra features |
 
-More about the code of the RLX patches is in [rlx/README.md](rlx/README.md#rlx-patches).
+More about the code of the RLX patches is in [rlx/README.md](rlx/README.md#rlx-patches), and
+about the imported sources in [rlx/README.md](rlx/README.md#imported-sources).
 
 ## License
 
@@ -76,3 +90,7 @@ RLX Patches is licensed under the [GNU General Public License v3.0](LICENSE), wi
 additional terms of GPLv3 section 7 in [NOTICE](NOTICE). Portions are provided by the Morphe
 software project. RLX is a modified version of Morphe Patches; all RLX changes and their dates
 can be found in the Git history of this repository.
+
+The Instagram and X patches are from Piko, piko-patches-library and morphe-bytecode, licensed
+under the GNU General Public License v3.0. They are imported with their history and authors;
+their notices are in [NOTICE](NOTICE) and [rlx/sources](rlx/sources), and in every patches file.

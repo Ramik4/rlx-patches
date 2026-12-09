@@ -20,7 +20,7 @@ pluginManagement {
 }
 
 plugins {
-    id("app.morphe.patches") version "2.1.2"
+    id("app.morphe.patches") version "2.2.0"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
@@ -35,6 +35,9 @@ settings {
 }
 
 include(":patches:stub")
+
+// RLX: projects and libraries of the imported sources, see rlx/settings.gradle.kts.
+apply(from = "rlx/settings.gradle.kts")
 
 // Include morphe-patcher as composite builds if they exist locally
 mapOf(

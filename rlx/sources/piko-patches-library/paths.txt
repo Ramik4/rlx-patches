@@ -1,0 +1,9 @@
+# git filter-repo --paths-from-file rules for crimera/piko-patches-library (see rlx/README.md).
+# Patch-side library: settings DSL, resolver helpers and Piko's addResources patch (moved out of Morphe's package).
+regex:^src/main/kotlin/app/crimera/patches/(.*)$==>apps/piko-common/src/main/kotlin/app/crimera/patches/\1
+regex:^src/main/kotlin/app/crimera/utils/(.*)$==>apps/piko-common/src/main/kotlin/app/crimera/utils/\1
+regex:^src/main/kotlin/app/morphe/patches/all/misc/resources/(.*)$==>apps/piko-common/src/main/kotlin/app/crimera/patches/resources/\1
+# In-app library: logging and the settings screens of Piko's apps
+regex:^extension/(.*)$==>extensions/piko-shared/extension-library/\1
+regex:^LICENSE$==>rlx/sources/piko-patches-library/LICENSE
+regex:^NOTICE$==>rlx/sources/piko-patches-library/NOTICE

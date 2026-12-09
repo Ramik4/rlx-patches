@@ -27,3 +27,67 @@ GPLv3 Section 7e: Declining Grant of Trademark Rights
 This License does not grant any rights or permission under trademark law
 to use the name "Morphe" or any of the Program's trade names, trademarks,
 service marks, or logos.
+
+
+=============
+
+Imported sources
+
+RLX Patches includes the Instagram and X patches of Piko and the libraries they
+are built with. They are licensed under the GNU General Public License v3.0
+(piko-patches-library and morphe-bytecode: v3.0 or later), and are imported
+with their history (rlx/sources.lock). Their notices follow; they are also in
+rlx/sources/<name>/ and in every patches file (notices/<name>/).
+
+  Piko                  https://github.com/crimera/piko
+  piko-patches-library  https://github.com/crimera/piko-patches-library
+  morphe-bytecode       https://github.com/crimera/morphe-bytecode
+
+RLX changes to them: the paths and names listed in rlx/sources/ (Piko's shared
+extension and strings are named piko-shared, its copy of Morphe's addResources
+patch is in app.crimera.patches.resources), the patch left out of the bundle
+(apps/x/build.gradle.kts), the default selection of NewX: Hide post dividers
+and the patch version line of the Piko settings, which shows the Piko and RLX
+versions. All changes and their
+dates are in the Git history of this repository.
+
+-------------
+Piko NOTICE
+-------------
+
+https://github.com/crimera/piko
+
+7b. Attribution Requirement
+
+This NOTICE file must be preserved and retained in all distributions
+of the Source Code and any Derivative Works.
+
+-------------
+Piko Patches Library NOTICE
+-------------
+
+Copyright (C) 2026 crimera
+https://github.com/crimera/piko-patches-library
+
+Parts of it are derived from, or build against, the Morphe Patches Library
+(https://github.com/MorpheApp/morphe-patches-library, GPL-3.0 with additional
+terms: the vendored AddResourcesPatch.kt retains its file-specific GPLv3
+section 7 notice, which must be preserved), morphe-bytecode and Reseam
+(https://github.com/Reseam/reseam, Copyright (C) 2026 AunAli K.,
+GPL-3.0-or-later). The full notice is in rlx/sources/piko-patches-library/NOTICE.
+
+7b. Attribution Requirement
+
+This NOTICE file must be preserved and retained in all distributions
+of the Source Code and any Derivative Works.
+
+-------------
+morphe-bytecode NOTICE
+-------------
+
+Copyright (C) 2026 crimera
+https://github.com/crimera/morphe-bytecode
+
+Its emitter vocabulary and parts of its helper set follow the Reseam patch API
+(https://github.com/Reseam/reseam, Copyright (C) 2026 AunAli K.,
+GPL-3.0-or-later). The full notice is in rlx/sources/morphe-bytecode/NOTICE.
