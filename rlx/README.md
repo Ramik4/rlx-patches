@@ -385,6 +385,7 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
 - The one patch left out of the bundle, *NewX: Restore Twitter branding* (it needs the resources of
   the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
   stay as imported. All other patches are bundled with Piko's default selection.
+- *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
   strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
   version, such as *Patch version: Piko 3.12.0 · RLX 2.6.6*, in every language.

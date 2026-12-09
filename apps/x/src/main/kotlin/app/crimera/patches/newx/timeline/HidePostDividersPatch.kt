@@ -654,11 +654,11 @@ private fun patchTimelineModuleDividers(
 @Suppress("unused")
 val newXHidePostDividersPatch =
     patch(
-        default = false,
+        default = true, // RLX: selected by default (Piko: false)
         name = "NewX: Hide post dividers",
         description = "Removes post and reply dividers shown in NewX timelines.",
     ) {
-        unsupportedOnMount(default = false)
+        unsupportedOnMount() // RLX: default (Piko: default = false)
         compatibleWith(COMPATIBILITY_NEW_X)
         category("NewX patches")
 

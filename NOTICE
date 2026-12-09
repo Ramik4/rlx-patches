@@ -46,8 +46,9 @@ rlx/sources/<name>/ and in every patches file (notices/<name>/).
 RLX changes to them: the paths and names listed in rlx/sources/ (Piko's shared
 extension and strings are named piko-shared, its copy of Morphe's addResources
 patch is in app.crimera.patches.resources), the patch left out of the bundle
-(apps/x/build.gradle.kts) and the patch version line of the Piko settings,
-which shows the Piko and RLX versions. All changes and their
+(apps/x/build.gradle.kts), the default selection of NewX: Hide post dividers
+and the patch version line of the Piko settings, which shows the Piko and RLX
+versions. All changes and their
 dates are in the Git history of this repository.
 
 -------------

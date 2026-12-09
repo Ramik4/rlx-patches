@@ -47,8 +47,8 @@ YouTube and YouTube Music it contains every patch of
 For **Instagram** and **X**, it contains the patches of [Piko](https://github.com/crimera/piko):
 
 - **Instagram**: all Piko patches, selected by default as in Piko.
-- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko, except
-  *Restore Twitter branding*. The patches of the old X versions are not included.
+- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko (and *Hide
+  post dividers*), except *Restore Twitter branding*. The patches of the old X versions are not included.
 - Settings are in the app's settings under **Piko settings** (Piko's own settings screens); the patch
   version there shows the Piko version and the RLX version, such as *Piko 3.12.0 · RLX 2.6.6*.
 
